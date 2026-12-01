@@ -36,3 +36,9 @@ The public app opens on report categories. Pick a category, then the polling-pla
 The optional sign-up and login screens create a profile in this browser. They use a salted passphrase verifier on HTTPS or localhost. Profiles are device-local and do not authenticate requests to a server or control access to feedback. Anyone can report as a guest, and the optional reporter name is independent of the profile.
 
 Nigeria state and local-area names are adapted from [Open Admin Data](https://openadmindata.org/api/ng/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The app groups and sorts the names locally for offline access.
+
+## Sample sign-in details
+
+The local admin sign-in uses username `admin` and passphrase `Admin2026!`. The voter sign-in uses profile name `voter` and passphrase `Voter2026!`. Use **Fill details** on either screen to insert the matching credentials.
+
+These public sample credentials control the local interface only. With an admin API configured, access is governed by that backend's admin authentication. The voter app still supports guest reporting.

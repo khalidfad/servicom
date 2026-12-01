@@ -21,14 +21,17 @@
   <a class="brand" href="mobile.html"><span class="mark" aria-hidden="true">✳</span>servicom</a>
   <div class="mobile-actions"><button class="button" id="install" type="button" hidden>Install app</button><button class="button" id="account" type="button">Log in</button></div>
 </header>
-<main class="mobile-content">
-  <aside class="feedback-hero">
+<main class="mobile-content" id="mobile-content">
+  <aside class="feedback-hero" id="feedback-hero">
     <p class="eyebrow">ELECTION FEEDBACK</p>
     <h1>Your election experience matters.</h1>
     <p>Tell us what you saw at a polling place, from access and queues to helpful service.</p>
     <div class="privacy-note"><h2>Before you submit</h2><p>Leave out voter ID numbers, ballot choices and other people’s personal details.</p></div>
   </aside>
-  <section class="panel mobile-card wizard" aria-label="Election feedback">
+  <aside class="signin-brand voter-signin-brand" id="voter-signin-brand" hidden>
+    <div><p class="eyebrow">ELECTION FEEDBACK</p><h1>Share what happened at your polling place.</h1><p>Report an issue, suggest an improvement, or recognize helpful service.</p></div>
+  </aside>
+  <section class="panel mobile-card wizard" id="voter-workspace" aria-label="Election feedback">
     <div id="progress" aria-label="Report progress"><div class="steps" aria-hidden="true"><i></i><i></i><i></i><i></i></div><p class="eyebrow" id="step-label"></p></div>
     <div id="report-flow">
       <section class="screen" data-step="0">
@@ -84,7 +87,8 @@
       </section>
       <button class="button wizard-back" id="step-back" type="button" hidden>Back</button>
     </div>
-    <section id="account-screen" class="screen" hidden>
+    <section id="account-screen" class="screen signin-card" hidden>
+      <p class="eyebrow">SERVICOM VOTER APP</p>
       <h2 id="account-title" tabindex="-1">Log in</h2>
       <p id="account-description" class="muted"></p>
       <form id="account-form">
@@ -95,9 +99,10 @@
         <button class="button primary" id="account-submit" type="submit">Log in</button>
         <p id="account-error" role="alert"></p>
       </form>
+      <div class="sample-login" id="voter-sample"><div><strong>Sample voter account</strong><p>Profile name <code>voter</code><br>Passphrase <code>Voter2026!</code></p></div><button class="button" id="fill-voter-login" type="button">Fill details</button></div>
       <div class="account-links">
         <button class="button quiet" id="account-toggle" type="button">Create a profile</button>
-        <button class="button" id="account-back" type="button">Continue to report</button>
+        <button class="button" id="account-back" type="button">Continue as guest</button>
       </div>
     </section>
   </section>

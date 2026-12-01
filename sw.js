@@ -1,7 +1,7 @@
 'use strict';
 
 const cachePrefix = 'servicom-feedback-' + self.registration.scope + '-';
-const cacheName = cachePrefix + 'v3';
+const cacheName = cachePrefix + 'v5';
 const files = ['mobile.html', 'styles.css', 'config.js', 'mobile.js', 'wizard.js', 'locations.js', 'pwa.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 const staticURLs = new Set(files.map((file) => new URL(file, self.registration.scope).href));
 const formURL = new URL('mobile.html', self.registration.scope).href;

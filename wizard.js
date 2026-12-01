@@ -130,6 +130,10 @@ el('again').onclick = () => {
 
 function showAccount(signUp) {
   signingUp = signUp;
+  el('mobile-content').classList.add('voter-signin');
+  el('feedback-hero').hidden = true;
+  el('voter-signin-brand').hidden = false;
+  el('voter-sample').hidden = signUp;
   el('progress').hidden = true;
   el('report-flow').hidden = true;
   el('account-screen').hidden = false;
@@ -147,6 +151,10 @@ function showAccount(signUp) {
 
 function closeAccount() {
   el('account-form').reset();
+  el('mobile-content').classList.remove('voter-signin');
+  el('feedback-hero').hidden = false;
+  el('voter-signin-brand').hidden = true;
+  try { sessionStorage.setItem('servicom-voter-visited', '1'); } catch { /* The current tab still works. */ }
   el('account-screen').hidden = true;
   el('report-flow').hidden = false;
   el('progress').hidden = showingReceipt;
@@ -185,9 +193,17 @@ el('account-form').addEventListener('submit', async (event) => {
   const error = el('account-error');
   error.textContent = '';
   if (!name) { error.textContent = 'Enter a profile name.'; return; }
+  if (name.toLowerCase() === 'voter') {
+    if (action) { error.textContent = 'Choose a different profile name.'; return; }
+    if (passphrase !== 'Voter2026!') { error.textContent = 'The profile name or passphrase is incorrect.'; return; }
+    profile = 'voter';
+    try { sessionStorage.setItem('servicom-profile-session', profile); } catch { /* The current tab still works. */ }
+    closeAccount();
+    return;
+  }
   if (!crypto.subtle) { error.textContent = 'Open Servicom on HTTPS or localhost to use profiles.'; return; }
   const key = 'servicom-profile-' + name.toLowerCase();
-  const controls = ['account-submit', 'account-toggle', 'account-back', 'account'];
+  const controls = ['account-submit', 'account-toggle', 'account-back', 'account', 'fill-voter-login'];
   controls.forEach((id) => { el(id).disabled = true; });
   try {
     const saved = localStorage.getItem(key);
@@ -215,5 +231,13 @@ el('account-form').addEventListener('submit', async (event) => {
   }
 });
 
+el('fill-voter-login').onclick = () => {
+  el('profile-name').value = 'voter';
+  el('profile-password').value = 'Voter2026!';
+  el('account-submit').focus();
+};
 showStep(0, false);
+let visited = false;
+try { visited = Boolean(sessionStorage.getItem('servicom-voter-visited')); } catch { /* Show welcome screen. */ }
+if (!profile && !visited) showAccount(false);
 window.setTimeout(() => { el('splash').hidden = true; }, 650);
