@@ -1,0 +1,349 @@
+'use strict';
+
+const byId = (id) => document.getElementById(id);
+const pageSize = 6;
+const { entriesUrl, localStorageKey, localStatusKey } = window.servicomConfig;
+const state = { entries: [], mode: '', page: 0, selected: null, loaded: false };
+const dateFormat = new Intl.DateTimeFormat('en-NG', { dateStyle: 'medium', timeZone: 'Africa/Lagos' });
+const numberFormat = new Intl.NumberFormat('en-NG');
+const metrics = [
+  ['Total entries', '☷', '', 'All mobile submissions'],
+  ['New', '◉', 'New', 'Awaiting review'],
+  ['In progress', '◷', 'In progress', 'Under review'],
+  ['Resolved', '✓', 'Resolved', 'Closed entries'],
+];
+const sampleCases = [
+  ['An accreditation queue formed before opening', 'Queues and delays', 'New', 0, 'The queue moved once a second desk opened.', 2],
+  ['Clear instructions at the entrance', 'Voter information', 'Resolved', 0, 'Staff explained where to join the queue.', 5],
+  ['Step at the polling station entrance', 'Accessibility', 'In progress', 1, 'The entrance had a step and no visible ramp.', 2],
+  ['Accreditation device paused', 'Accreditation and equipment', 'New', 1, 'The device took several minutes to restart.', 3],
+  ['Staff helped voters find the right line', 'Compliment', 'Resolved', 2, 'Staff directed people to the correct queue.', 5],
+  ['Add signs for the priority queue', 'Suggestion', 'New', 3, 'A sign could make the shorter queue easier to find.', 4],
+  ['Request for a quieter waiting area', 'Accessibility', 'In progress', 5, 'A quieter waiting area would help some voters.', 3],
+  ['More signs at the road junction', 'Voter information', 'Resolved', 6, 'A sign could help people locate the polling place.', 4],
+];
+
+function element(tag, content, className) {
+  const item = document.createElement(tag);
+  if (content != null) item.textContent = content;
+  if (className) item.className = className;
+  return item;
+}
+
+function localEntries() {
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(localStatusKey) || '{}') || {}; } catch { /* Storage is optional. */ }
+  let submissions = [];
+  try {
+    const stored = JSON.parse(localStorage.getItem(localStorageKey) || '[]');
+    if (Array.isArray(stored)) submissions = stored;
+  } catch { /* Storage is optional. */ }
+  const samples = sampleCases.map(([title, category, status, daysAgo, description, rating], index) => {
+    const id = 'SVC-' + String(index + 1).padStart(3, '0');
+    const date = new Date(Date.now() - daysAgo * 86400000);
+    return { id, title, category, description, status: saved[id] || status, submitted_at: date.toISOString(), reporter: '', region: 'Sample region', local_area: 'Sample district', polling_unit: 'Sample unit ' + (index + 1), rating };
+  });
+  return [...submissions, ...samples].map((entry) => ({ ...entry, status: saved[entry.id] || entry.status }));
+}
+
+async function api(options) {
+  const response = await fetch(entriesUrl, { cache: 'no-store', ...options });
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(body.error || 'The entry service is unavailable.');
+  return body;
+}
+
+async function load(announce = false) {
+  if (byId('refresh').disabled) return;
+  byId('refresh').disabled = true;
+  try {
+    const body = entriesUrl ? await api() : { entries: localEntries() };
+    if (!Array.isArray(body.entries)) throw new Error('The entry service returned an invalid response.');
+    state.mode = entriesUrl ? 'live' : 'local';
+    state.entries = body.entries;
+    state.loaded = true;
+    byId('connection').dataset.mode = state.mode;
+    byId('connection').textContent = state.mode === 'local' ? 'Local storage' : 'Live feed';
+    byId('notice').hidden = state.mode !== 'local';
+    byId('notice').textContent = 'Includes sample entries. Feedback entered here stays in this browser until a shared backend is configured.';
+    if (announce) notify('Entries refreshed.');
+  } catch (error) {
+    byId('connection').dataset.mode = 'offline';
+    byId('connection').textContent = 'Feed unavailable';
+    byId('notice').hidden = false;
+    byId('notice').textContent = error.message;
+  } finally {
+    byId('refresh').disabled = false;
+    render();
+  }
+}
+
+function categoryCounts() {
+  const counts = new Map();
+  for (const entry of state.entries) counts.set(entry.category, (counts.get(entry.category) || 0) + 1);
+  return [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+}
+
+function filteredEntries() {
+  const query = byId('search').value.trim().toLowerCase();
+  return state.entries.filter((entry) =>
+    (!byId('status').value || entry.status === byId('status').value) &&
+    (!byId('category').value || entry.category === byId('category').value) &&
+    [entry.id, entry.title, entry.description, entry.reporter, entry.department, entry.region, entry.local_area, entry.polling_unit, entry.category]
+      .some((item) => String(item || '').toLowerCase().includes(query))
+  );
+}
+
+function showEntries(status = '', category = '') {
+  byId('status').value = status;
+  byId('category').value = category;
+  byId('search').value = '';
+  state.page = 0;
+  location.hash = 'entries';
+  renderTable();
+}
+
+function render() {
+  const counts = categoryCounts();
+  const chosenCategory = byId('category').value;
+  byId('nav-count').textContent = state.loaded ? numberFormat.format(state.entries.length) : '';
+  byId('metrics').replaceChildren(...metrics.map(([label, icon, status, note]) => {
+    const button = element('button', null, 'metric');
+    const head = element('span', label, 'metric-head');
+    const glyph = element('i', icon);
+    glyph.setAttribute('aria-hidden', 'true');
+    head.append(glyph);
+    const count = status ? state.entries.filter((entry) => entry.status === status).length : state.entries.length;
+    button.append(head, element('strong', state.loaded ? numberFormat.format(count) : '—'), element('small', note));
+    button.addEventListener('click', () => showEntries(status));
+    return button;
+  }));
+  byId('category').replaceChildren(new Option('All categories', ''), ...counts.map(([category]) => new Option(category)));
+  if (counts.some(([category]) => category === chosenCategory)) byId('category').value = chosenCategory;
+  const colors = ['#3f58e8', '#7484f1', '#a560b4', '#cc8631', '#49758e'];
+  byId('categories').replaceChildren(...counts.slice(0, 5).map(([category, count], index) => {
+    const block = element('div', null, 'category-line');
+    const button = element('button');
+    button.append(element('span', category), element('span', numberFormat.format(count)));
+    button.addEventListener('click', () => showEntries('', category));
+    const track = element('div', null, 'bar');
+    track.setAttribute('aria-hidden', 'true');
+    const fill = element('i');
+    fill.style.width = (100 * count / state.entries.length) + '%';
+    fill.style.setProperty('--bar', colors[index]);
+    track.append(fill);
+    block.append(button, track);
+    return block;
+  }));
+  if (!counts.length) byId('categories').append(element('p', 'No categories to display.', 'muted'));
+  const scores = state.entries.map(({ rating }) => Number(rating)).filter((score) => Number.isInteger(score) && score >= 1 && score <= 5);
+  const average = scores.reduce((total, score) => total + score, 0) / scores.length;
+  byId('rating-summary').replaceChildren(
+    element('strong', scores.length ? average.toFixed(1) + ' / 5' : '—'),
+    element('span', scores.length ? 'Average experience rating · ' + scores.length + ' rated' : 'No experience ratings yet')
+  );
+  renderTable();
+  drawChart();
+}
+
+function renderTable() {
+  const entries = filteredEntries();
+  const lastPage = Math.max(0, Math.ceil(entries.length / pageSize) - 1);
+  state.page = Math.min(state.page, lastPage);
+  const start = state.page * pageSize;
+  const visible = entries.slice(start, start + pageSize);
+  byId('rows').replaceChildren(...visible.map((entry) => {
+    const label = element('button', entry.title, 'entry-link');
+    label.addEventListener('click', () => openEntry(entry));
+    const statusClass = { 'In progress': ' progress', Resolved: ' resolved' }[entry.status] || '';
+    const row = element('tr');
+    const subject = element('td');
+    subject.append(label, element('small', entry.id + ' · ' + (entry.reporter || 'Anonymous')));
+    const details = element('button', 'View', 'button');
+    details.setAttribute('aria-label', 'View ' + entry.id);
+    details.addEventListener('click', () => openEntry(entry));
+    const action = element('td');
+    action.append(details);
+    const status = element('td');
+    status.append(element('span', entry.status, 'tag' + statusClass));
+    row.append(subject, element('td', entry.category), element('td', dateFormat.format(new Date(entry.submitted_at))), status, action);
+    return row;
+  }));
+  if (!visible.length) {
+    const row = element('tr');
+    const message = element('td', !state.loaded ? 'No entries loaded.' : state.entries.length ? 'No entries match your filters.' : 'Election feedback will appear here.', 'empty');
+    message.colSpan = 5;
+    row.append(message);
+    byId('rows').append(row);
+  }
+  byId('results').textContent = entries.length ? (start + 1) + '–' + (start + visible.length) + ' of ' + numberFormat.format(entries.length) + ' entries' : '0 entries';
+  byId('previous').disabled = state.page === 0;
+  byId('next').disabled = state.page === lastPage;
+  byId('export').disabled = !entries.length;
+}
+
+function drawChart() {
+  const chart = byId('chart');
+  const width = chart.clientWidth;
+  if (!width) return;
+  const height = chart.clientHeight;
+  const dpr = window.devicePixelRatio || 1;
+  chart.width = Math.round(width * dpr);
+  chart.height = Math.round(height * dpr);
+  const ctx = chart.getContext('2d');
+  ctx.scale(dpr, dpr);
+  const span = Number(byId('period').value);
+  const dayKey = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Lagos', dateStyle: 'short' });
+  const labelFormat = new Intl.DateTimeFormat('en-NG', { month: 'short', day: 'numeric', timeZone: 'Africa/Lagos' });
+  const counts = new Map();
+  for (const entry of state.entries) {
+    const day = dayKey.format(new Date(entry.submitted_at));
+    counts.set(day, (counts.get(day) || 0) + 1);
+  }
+  const days = Array.from({ length: span }, (_, index) => {
+    const date = new Date(Date.now() - (span - 1 - index) * 86400000);
+    return [labelFormat.format(date), counts.get(dayKey.format(date)) || 0];
+  });
+  chart.setAttribute('aria-label', 'Daily submissions. ' + days.map(([day, total]) => day + ': ' + total).join(', '));
+  const max = Math.max(4, Math.ceil(Math.max(...days.map(([, count]) => count)) / 4) * 4);
+  ctx.font = '12px system-ui';
+  const left = Math.max(24, ctx.measureText(String(max)).width + 8);
+  const floor = height - 27;
+  const top = 10;
+  const plotWidth = width - left - 8;
+  const step = plotWidth / span;
+  for (let tick = 0; tick <= 4; tick++) {
+    const y = floor - (floor - top) * tick / 4;
+    ctx.strokeStyle = '#e2e9f0';
+    ctx.beginPath();
+    ctx.moveTo(left, y);
+    ctx.lineTo(width - 8, y);
+    ctx.stroke();
+    ctx.fillStyle = '#55657a';
+    ctx.fillText(String(max * tick / 4), 0, y + 4);
+  }
+  const gradient = ctx.createLinearGradient(0, top, 0, floor);
+  gradient.addColorStop(0, '#3c52e4');
+  gradient.addColorStop(1, '#a4b3ff');
+  const labelInterval = Math.ceil(65 / step);
+  days.forEach(([label, count], index) => {
+    const center = left + step * (index + .5);
+    const barWidth = Math.min(29, step * .63);
+    const barHeight = (floor - top) * count / max;
+    ctx.fillStyle = gradient;
+    if (barHeight) ctx.fillRect(center - barWidth / 2, floor - barHeight, barWidth, barHeight);
+    if (index % labelInterval === 0) {
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#55657a';
+      ctx.fillText(label, Math.min(width - 24, Math.max(24, center)), floor + 20);
+    }
+  });
+}
+
+function openEntry(entry) {
+  state.selected = entry;
+  byId('detail-id').textContent = entry.id;
+  byId('detail-title').textContent = entry.title;
+  byId('detail-meta').textContent = entry.category + ' · ' + dateFormat.format(new Date(entry.submitted_at));
+  byId('detail-fields').replaceChildren(...[
+    ['Submitted by', entry.reporter || 'Anonymous'],
+    ['State or region', entry.region || '—'],
+    ['Local area', entry.local_area || '—'],
+    ['Polling unit', entry.polling_unit || '—'],
+    ['Experience rating', entry.rating ? entry.rating + ' / 5' : '—'],
+    ...(entry.department ? [['Department', entry.department]] : []),
+    ['Description', entry.description],
+  ].flatMap(([label, value]) => [element('dt', label), element('dd', value)]));
+  byId('new-status').value = entry.status;
+  byId('save-error').textContent = '';
+  byId('detail').showModal();
+}
+
+let toastTimer;
+function notify(message) {
+  clearTimeout(toastTimer);
+  byId('toast').textContent = message;
+  toastTimer = setTimeout(() => { byId('toast').textContent = ''; }, 3500);
+}
+
+function exportCsv() {
+  const columns = ['id', 'title', 'category', 'reporter', 'department', 'region', 'local_area', 'polling_unit', 'rating', 'description', 'submitted_at', 'status'];
+  const cell = (value) => {
+    const raw = String(value ?? '');
+    const safe = /^[\s\uFEFF]*[=+@-]|^[\t\r\n]/.test(raw) ? "'" + raw : raw;
+    return '"' + safe.replaceAll('"', '""') + '"';
+  };
+  const csv = [columns.join(','), ...filteredEntries().map((entry) => columns.map((column) => cell(entry[column])).join(','))].join('\r\n');
+  const url = URL.createObjectURL(new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' }));
+  const link = element('a');
+  link.href = url;
+  link.download = 'servicom-entries.csv';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function setMenu(open) {
+  byId('sidebar').classList.toggle('open', open);
+  byId('menu').setAttribute('aria-expanded', String(open));
+}
+
+function route() {
+  const entries = location.hash === '#entries';
+  const title = entries ? 'All entries' : 'Overview';
+  byId('title').textContent = title;
+  byId('crumb').textContent = title;
+  byId('subtitle').textContent = entries ? 'Search, review and manage election feedback.' : 'Monitor polling-place feedback and follow up on issues.';
+  byId('overview').hidden = entries;
+  byId('inbox-title').textContent = entries ? 'Submission inbox' : 'Recent feedback';
+  document.querySelectorAll('[data-view]').forEach((link) => {
+    if (link.dataset.view === (entries ? 'entries' : 'overview')) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  });
+  setMenu(false);
+  drawChart();
+}
+
+for (const id of ['search', 'status', 'category']) {
+  byId(id).addEventListener(id === 'search' ? 'input' : 'change', () => { state.page = 0; renderTable(); });
+}
+byId('previous').onclick = () => { state.page--; renderTable(); };
+byId('next').onclick = () => { state.page++; renderTable(); };
+byId('menu').onclick = () => setMenu(!byId('sidebar').classList.contains('open'));
+document.querySelector('nav').addEventListener('click', () => setMenu(false));
+byId('period').onchange = drawChart;
+byId('export').onclick = exportCsv;
+byId('refresh').onclick = () => load(true);
+byId('close').onclick = () => byId('detail').close();
+byId('update').onsubmit = async (event) => {
+  event.preventDefault();
+  const selected = state.selected;
+  const status = byId('new-status').value;
+  const save = event.currentTarget.querySelector('button');
+  save.disabled = true;
+  byId('save-error').textContent = '';
+  try {
+    if (state.mode === 'local') {
+      selected.status = status;
+      try {
+        localStorage.setItem(localStatusKey, JSON.stringify(Object.fromEntries(state.entries.map((entry) => [entry.id, entry.status]))));
+      } catch { /* Current session still retains the edit. */ }
+    } else {
+      await api({ method: 'PATCH', headers: { 'Content-Type': 'application/json', 'X-Servicom-Admin': '1' }, body: JSON.stringify({ id: selected.id, status }) });
+      await load();
+    }
+    if (state.selected === selected) byId('detail').close();
+    render();
+    notify('Entry status saved.');
+  } catch (error) {
+    byId('save-error').textContent = error.message;
+  } finally {
+    save.disabled = false;
+  }
+};
+window.addEventListener('hashchange', route);
+window.addEventListener('storage', (event) => {
+  if (!entriesUrl && (event.key === localStorageKey || event.key === null)) load();
+});
+new ResizeObserver(drawChart).observe(byId('chart'));
+route();
+load();

@@ -1,0 +1,38 @@
+# Servicom Admin
+
+Open `index.html` in a browser, or start Apache in XAMPP and visit http://localhost/web/servicom/. The dashboard uses HTML, CSS, and JavaScript. Sample entries load immediately. In local mode, status changes are saved in the browser when local storage is available.
+
+## Connect the mobile app
+
+Serve the dashboard over HTTP or HTTPS and set `entriesUrl` in `config.js` to the authenticated admin endpoint of your mobile app's existing backend. Your mobile app submits entries to that backend, and the dashboard reads the entries from it. Use a same-origin endpoint with your existing admin session. Keep API secrets out of the frontend.
+
+The dashboard expects:
+
+- **GET** to return an object with an `entries` array. Each entry includes `id`, `title`, `category`, `description`, `reporter`, `department`, `status`, and an ISO 8601 `submitted_at` timestamp. Reporter and department may be empty. Return newest entries first.
+- **PATCH** to accept `{"id":"SVC-123","status":"Resolved"}` as JSON with the `X-Servicom-Admin: 1` header and return a successful JSON response. Valid statuses are `New`, `In progress`, and `Resolved`. The backend is responsible for authenticating and authorizing these requests.
+
+With an empty endpoint, all screens and filters work with sample data. Live submissions and shared status updates require the mobile app's backend.
+
+## Mobile submission page
+
+Open `mobile.html`, or use **Open submission page** from the admin sidebar. This responsive web page lets people report an issue, share a suggestion, or submit a compliment. It returns a reference after submission.
+
+For local use, serve both pages under the same HTTP or HTTPS origin and open them in the same browser profile. The mobile form stores entries in that browser, and the admin inbox refreshes automatically when a submission arrives in another tab. Different devices each have their own local storage.
+
+For a shared feed across devices, configure both `submissionUrl` and `entriesUrl` in `config.js`. The mobile page sends a JSON POST containing `client_id`, `category`, `title`, `description`, and `reporter`, plus the optional election fields below. Return a successful response with `{"id":"SVC-123"}`. The backend should assign status and submission time, recognize repeat requests using `client_id`, and serve the same records through its authenticated admin endpoint. Keep authentication and request validation on your backend.
+
+## Election feedback and installation
+
+Open `mobile.html` over HTTPS or test on localhost. The public page adapts to phones, tablets and desktops. Use **Install app** when the browser offers it. On iOS, open the page in Safari and select **Add to Home Screen** from the Share menu.
+
+The service worker caches the public feedback page and its assets after the first successful visit. It does not cache feedback API responses or the admin inbox. A live submission needs a connection. If you go offline during entry, keep the page open and reconnect to send your answers.
+
+The election endpoint should accept optional `region`, `local_area`, and `polling_unit` strings and an optional integer `rating` from 1 to 5 along with the existing category, subject, details, and optional reporter name. Include those fields in the admin feed and omit empty optional fields as needed. The dashboard displays an average experience rating from submitted scores. Polling-place feedback should be handled as reports from submitters and reviewed before drawing conclusions.
+
+## Guided reporting and local profiles
+
+The public app opens on report categories. Pick a category, then the polling-place state and local government area. The Federal Capital Territory offers area councils. Back keeps answers while you revise earlier choices. If you are unsure about the area, you can continue and enter the polling-unit name in the details screen.
+
+The optional sign-up and login screens create a profile in this browser. They use a salted passphrase verifier on HTTPS or localhost. Profiles are device-local and do not authenticate requests to a server or control access to feedback. Anyone can report as a guest, and the optional reporter name is independent of the profile.
+
+Nigeria state and local-area names are adapted from [Open Admin Data](https://openadmindata.org/api/ng/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The app groups and sorts the names locally for offline access.

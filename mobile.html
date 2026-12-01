@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#172c90">
+<title>Servicom · Election feedback</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="styles.css">
+<script src="config.js" defer></script>
+<script src="locations.js" defer></script>
+<script src="mobile.js" defer></script>
+<script src="wizard.js" defer></script>
+<script src="pwa.js" defer></script>
+</head>
+<body class="mobile-page election-app">
+<div class="splash" id="splash" aria-hidden="true"><span class="mark">✳</span><strong>servicom</strong><span>Election feedback</span></div>
+<header class="mobile-top">
+  <a class="brand" href="mobile.html"><span class="mark" aria-hidden="true">✳</span>servicom</a>
+  <div class="mobile-actions"><button class="button" id="install" type="button" hidden>Install app</button><button class="button" id="account" type="button">Log in</button></div>
+</header>
+<main class="mobile-content">
+  <aside class="feedback-hero">
+    <p class="eyebrow">ELECTION FEEDBACK</p>
+    <h1>Your election experience matters.</h1>
+    <p>Tell us what you saw at a polling place, from access and queues to helpful service.</p>
+    <div class="privacy-note"><h2>Before you submit</h2><p>Leave out voter ID numbers, ballot choices and other people’s personal details.</p></div>
+  </aside>
+  <section class="panel mobile-card wizard" aria-label="Election feedback">
+    <div id="progress" aria-label="Report progress"><div class="steps" aria-hidden="true"><i></i><i></i><i></i><i></i></div><p class="eyebrow" id="step-label"></p></div>
+    <div id="report-flow">
+      <section class="screen" data-step="0">
+        <h2 tabindex="-1">What would you like to report?</h2>
+        <p class="muted">Choose the category that best fits your experience.</p>
+        <div class="choice-grid report-choices" id="report-choices"></div>
+      </section>
+      <section class="screen" data-step="1" hidden>
+        <h2 tabindex="-1">Which state did it happen in?</h2>
+        <p class="muted">Choose the state or Federal Capital Territory where the polling place is located.</p>
+        <label class="choice-search">Search states<input id="state-search" type="search" placeholder="Search by name"></label>
+        <div class="choice-grid place-choices" id="state-choices"></div>
+      </section>
+      <section class="screen" data-step="2" hidden>
+        <h2 tabindex="-1" id="area-title">Choose a local government area</h2>
+        <p class="muted" id="area-context"></p>
+        <label class="choice-search" id="area-search-label">Search areas<input id="area-search" type="search" placeholder="Search by name"></label>
+        <div class="choice-grid place-choices" id="area-choices"></div>
+        <button class="button quiet" id="skip-area" type="button">I’m unsure of the area</button>
+      </section>
+      <section class="screen" data-step="3" hidden>
+        <h2 tabindex="-1">Tell us what happened</h2>
+        <p class="location-summary" id="location-summary"></p>
+        <p id="mobile-mode" class="muted" role="status"></p>
+        <form id="submission">
+          <input type="hidden" name="category"><input type="hidden" name="region"><input type="hidden" name="local_area">
+      <label for="polling-unit">Polling unit <span class="muted">(optional)</span></label>
+      <input id="polling-unit" name="polling_unit" maxlength="120" placeholder="Name or polling unit code">
+      <label for="title">Subject</label>
+      <input id="title" name="title" maxlength="160" required placeholder="Summarize your feedback">
+      <label for="description">Details</label>
+      <textarea id="description" name="description" rows="4" maxlength="3000" required placeholder="Describe what happened and when"></textarea>
+      <label for="reporter">Your name <span class="muted">(optional)</span></label>
+      <input id="reporter" name="reporter" maxlength="120" autocomplete="name">
+      <fieldset class="rating"><legend>How was your experience? <span class="muted">(optional)</span></legend>
+        <div class="rating-options">
+          <label><input type="radio" name="rating" value="1" aria-label="1, Very poor"><span>1</span></label>
+          <label><input type="radio" name="rating" value="2" aria-label="2, Poor"><span>2</span></label>
+          <label><input type="radio" name="rating" value="3" aria-label="3, Fair"><span>3</span></label>
+          <label><input type="radio" name="rating" value="4" aria-label="4, Good"><span>4</span></label>
+          <label><input type="radio" name="rating" value="5" aria-label="5, Excellent"><span>5</span></label>
+        </div><div class="rating-labels" aria-hidden="true"><span>Very poor</span><span>Excellent</span></div>
+      </fieldset>
+
+          <button class="button primary" type="submit">Submit report</button>
+          <p id="submission-error" role="alert"></p>
+        </form>
+      </section>
+      <section id="receipt" hidden tabindex="-1">
+        <span class="receipt-mark" aria-hidden="true">✓</span>
+        <h2 id="receipt-title">Feedback received</h2><p id="reference"></p>
+        <button id="again" class="button primary" type="button">Start another report</button>
+      </section>
+      <button class="button wizard-back" id="step-back" type="button" hidden>Back</button>
+    </div>
+    <section id="account-screen" class="screen" hidden>
+      <h2 id="account-title" tabindex="-1">Log in</h2>
+      <p id="account-description" class="muted"></p>
+      <form id="account-form">
+        <label for="profile-name">Profile name</label>
+        <input id="profile-name" name="name" maxlength="80" required autocomplete="username">
+        <label for="profile-password">Passphrase</label>
+        <input id="profile-password" name="password" type="password" minlength="8" maxlength="128" required aria-describedby="account-description">
+        <button class="button primary" id="account-submit" type="submit">Log in</button>
+        <p id="account-error" role="alert"></p>
+      </form>
+      <div class="account-links">
+        <button class="button quiet" id="account-toggle" type="button">Create a profile</button>
+        <button class="button" id="account-back" type="button">Continue to report</button>
+      </div>
+    </section>
+  </section>
+</main>
+<noscript><p class="notice">Enable JavaScript to complete an election feedback report.</p></noscript>
+</body>
+</html>
