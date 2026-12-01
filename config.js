@@ -4,6 +4,12 @@ window.servicomConfig = {
   entriesUrl: '',
   // Enter the mobile backend's public or user-authenticated submission endpoint.
   submissionUrl: '',
+  // Optional public endpoint for looking up a report by reference.
+  trackingUrl: '',
+  readUpdate(update) {
+    if (typeof update === 'string') return { status: update };
+    return update || {};
+  },
   localStorageKey: 'servicom-local-submissions',
   localStatusKey: 'servicom-local-status',
 };

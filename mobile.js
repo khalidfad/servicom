@@ -62,6 +62,7 @@ form.addEventListener('submit', async (event) => {
     window.dispatchEvent(new Event('servicom-report-saved'));
     document.getElementById('receipt-title').textContent = submissionUrl ? 'Feedback received' : 'Feedback saved on this device';
     document.getElementById('reference').textContent = 'Reference ' + reference;
+    document.getElementById('track-receipt').dataset.reference = reference;
     receipt.hidden = false;
     receipt.focus();
   } catch (error) {

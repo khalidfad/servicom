@@ -50,7 +50,7 @@
     </div>
     <section class="panel inbox" id="inbox" aria-labelledby="inbox-title">
       <div class="panel-head"><div><h2 id="inbox-title">Recent feedback</h2><p>Feedback received from the Servicom election form</p></div><button class="button" id="refresh">↻ Refresh</button></div>
-      <div class="filters"><label class="search"><span aria-hidden="true">⌕</span><input type="search" id="search" aria-label="Search entries" placeholder="Search entries…"></label><select id="status" aria-label="Filter by status"><option value="">All statuses</option><option>New</option><option>In progress</option><option>Resolved</option></select><select id="category" aria-label="Filter by category"><option value="">All categories</option></select></div>
+      <div class="filters"><label class="search"><span aria-hidden="true">⌕</span><input type="search" id="search" aria-label="Search entries" placeholder="Search entries…"></label><select id="status" aria-label="Filter by status"><option value="">All statuses</option><option>New</option><option>In progress</option><option>Resolved</option></select><select id="request-type" aria-label="Filter by request type"><option value="">All request types</option><option>Complaint</option><option>Enquiry</option><option>Feedback</option></select><select id="category" aria-label="Filter by category"><option value="">All categories</option></select></div>
       <div class="table-scroll"><table><thead><tr><th scope="col">Entry</th><th scope="col">Category</th><th scope="col">Submitted</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Details</span></th></tr></thead><tbody id="rows"></tbody></table></div>
       <div class="paging"><span id="results" aria-live="polite"></span><div><button class="button" id="previous">Previous</button> <button class="button" id="next">Next</button></div></div>
     </section>
@@ -61,7 +61,7 @@
   <div class="drawer-head"><p class="eyebrow" id="detail-id"></p><button id="close" class="icon" aria-label="Close entry">×</button></div>
   <h2 id="detail-title"></h2><p class="muted" id="detail-meta"></p>
   <dl id="detail-fields"></dl>
-  <form id="update"><label for="new-status">Entry status</label><select id="new-status"><option>New</option><option>In progress</option><option>Resolved</option></select><button class="button primary">Save status</button><p id="save-error" role="alert"></p></form>
+  <form id="update"><label for="new-status">Entry status</label><select id="new-status"><option>New</option><option>In progress</option><option>Resolved</option></select><label for="public-reply">Reply to the reporter</label><p class="muted">The reporter can read this reply on the tracking screen.</p><textarea id="public-reply" rows="5" maxlength="2000" placeholder="Share what was reviewed or what happens next"></textarea><button class="button primary">Publish update</button><p id="save-error" role="alert"></p></form>
 </dialog>
 <div id="toast" role="status"></div>
 </body>

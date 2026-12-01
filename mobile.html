@@ -13,13 +13,14 @@
 <script src="locations.js" defer></script>
 <script src="mobile.js" defer></script>
 <script src="wizard.js" defer></script>
+<script src="tracking.js" defer></script>
 <script src="pwa.js" defer></script>
 </head>
 <body class="mobile-page election-app">
 <div class="splash" id="splash" aria-hidden="true"><span class="mark">✳</span><strong>servicom</strong><span>Election feedback</span></div>
 <header class="mobile-top">
   <a class="brand" href="mobile.html"><span class="mark" aria-hidden="true">✳</span>servicom</a>
-  <div class="mobile-actions"><button class="button" id="install" type="button" hidden>Install app</button><button class="button" id="account" type="button">Log in</button></div>
+  <div class="mobile-actions"><button class="button" id="install" type="button" hidden>Install app</button><button class="button" id="open-tracking" type="button">Track report</button><button class="button" id="account" type="button">Log in</button></div>
 </header>
 <main class="mobile-content" id="mobile-content">
   <aside class="feedback-hero" id="feedback-hero">
@@ -34,16 +35,21 @@
   <section class="panel mobile-card wizard" id="voter-workspace" aria-label="Election feedback">
     <div id="progress" aria-label="Report progress"><div class="steps" aria-hidden="true"><i></i><i></i><i></i><i></i></div><p class="eyebrow" id="step-label"></p></div>
     <div id="report-flow">
-      <section class="screen" data-step="0">
-        <h2 tabindex="-1">What would you like to report?</h2>
-        <p class="muted">Choose the category that best fits your experience.</p>
+      <section class="screen" data-step="-1">
+        <h2 tabindex="-1">How can we help?</h2>
+        <p class="muted">Choose what you’d like to do.</p>
+        <div class="choice-grid report-choices portal-actions" id="portal-actions"></div>
+      </section>
+      <section class="screen" data-step="0" hidden>
+        <h2 tabindex="-1">Choose a topic</h2>
+        <p class="muted">Pick the topic that best matches your submission.</p>
         <div class="choice-grid report-choices" id="report-choices"></div>
       </section>
       <section class="screen" data-step="1" hidden>
-        <h2 tabindex="-1">Which state did it happen in?</h2>
-        <p class="muted">Choose the state or Federal Capital Territory where the polling place is located.</p>
+        <h2 tabindex="-1">Which state is this about?</h2>
+        <p class="muted">Choose the state or Federal Capital Territory relevant to your submission.</p>
         <label class="choice-search">Search states<input id="state-search" type="search" placeholder="Search by name"></label>
-        <div class="choice-grid place-choices" id="state-choices"></div>
+        <div class="choice-grid place-choices" id="state-choices"></div><button class="button quiet" id="skip-state" type="button">My question is general</button>
       </section>
       <section class="screen" data-step="2" hidden>
         <h2 tabindex="-1" id="area-title">Choose a local government area</h2>
@@ -53,11 +59,11 @@
         <button class="button quiet" id="skip-area" type="button">I’m unsure of the area</button>
       </section>
       <section class="screen" data-step="3" hidden>
-        <h2 tabindex="-1">Tell us what happened</h2>
+        <h2 tabindex="-1" id="submission-heading">Tell us what happened</h2>
         <p class="location-summary" id="location-summary"></p>
         <p id="mobile-mode" class="muted" role="status"></p>
         <form id="submission">
-          <input type="hidden" name="category"><input type="hidden" name="region"><input type="hidden" name="local_area">
+          <input type="hidden" name="request_type"><input type="hidden" name="category"><input type="hidden" name="region"><input type="hidden" name="local_area">
       <label for="polling-unit">Polling unit <span class="muted">(optional)</span></label>
       <input id="polling-unit" name="polling_unit" maxlength="120" placeholder="Name or polling unit code">
       <label for="title">Subject</label>
@@ -83,6 +89,7 @@
       <section id="receipt" hidden tabindex="-1">
         <span class="receipt-mark" aria-hidden="true">✓</span>
         <h2 id="receipt-title">Feedback received</h2><p id="reference"></p>
+        <button id="track-receipt" class="button" type="button">Track this report</button>
         <button id="again" class="button primary" type="button">Start another report</button>
       </section>
       <button class="button wizard-back" id="step-back" type="button" hidden>Back</button>
@@ -107,6 +114,22 @@
     </section>
   </section>
 </main>
+<dialog id="tracking" aria-labelledby="tracking-title">
+  <div class="drawer-head"><h2 id="tracking-title">Track a report</h2><button class="icon" id="close-tracking" type="button" aria-label="Close tracking">×</button></div>
+  <p class="muted">Enter the reference you received after sending feedback.</p>
+  <form id="tracking-form">
+    <label for="tracking-code">Report reference</label>
+    <input id="tracking-code" required maxlength="120" autocapitalize="characters" placeholder="SVC-…" autocomplete="off">
+    <button class="button primary" type="submit">Check status</button>
+    <p id="tracking-message" role="status"></p>
+  </form>
+  <section id="tracking-result" hidden aria-live="polite">
+    <h3>Report progress</h3>
+    <ol id="tracking-steps"><li>New</li><li>In progress</li><li>Resolved</li></ol>
+    <p class="muted" id="tracking-updated"></p>
+    <h3>Servicom reply</h3><p id="tracking-reply"></p>
+  </section>
+</dialog>
 <noscript><p class="notice">Enable JavaScript to complete an election feedback report.</p></noscript>
 </body>
 </html>

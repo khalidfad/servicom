@@ -1,7 +1,7 @@
 'use strict';
 
 const el = (id) => document.getElementById(id);
-const screens = [...document.querySelectorAll('[data-step]')];
+const screens = new Map([...document.querySelectorAll('[data-step]')].map((screen) => [Number(screen.dataset.step), screen]));
 const progressMarkers = [...document.querySelectorAll('.steps i')];
 const fields = el('submission').elements;
 const locationData = window.servicomLocations;
@@ -14,11 +14,29 @@ const categories = [
   ['!', 'Safety or intimidation', 'Threats or unsafe conditions'],
   ['▤', 'Voting materials', 'Missing or insufficient materials'],
   ['i', 'Voter information', 'Signs, directions or instructions'],
-  ['☆', 'Compliment', 'Something that went well'],
-  ['+', 'Suggestion', 'An idea to improve the process'],
   ['···', 'Other', 'Anything else you observed'],
 ];
-let step = 0;
+const categoryGroups = {
+  Complaint: categories,
+  Enquiry: [
+    ['◎', 'Registration and voter cards', 'Registration, collection or transfers'],
+    ['▣', 'Polling-unit information', 'Find out where to vote'],
+    ['i', 'Voting process', 'Ask about procedures or accessibility'],
+    ['···', 'Other', 'Ask another electoral service question'],
+  ],
+  Feedback: [
+    ['☆', 'Compliment', 'Something that went well'],
+    ['+', 'Suggestion', 'An idea to improve the process'],
+    ['◎', 'Overall experience', 'Share how the service felt'],
+  ],
+};
+const portalActions = [
+  ['!', 'Submit a complaint', 'Report a problem with electoral services.', 'Complaint'],
+  ['?', 'Make an enquiry', 'Ask a question and receive guidance.', 'Enquiry'],
+  ['↻', 'Track complaints', 'Check a submission’s progress and read replies.', ''],
+  ['☆', 'Give feedback', 'Rate a service or suggest an improvement.', 'Feedback'],
+];
+let step = -1;
 let showingReceipt = false;
 let signingUp = false;
 let profile = sessionStorageValue();
@@ -91,31 +109,39 @@ function showStep(next, focus = true) {
   el('receipt').hidden = true;
   screens.forEach((screen, index) => { screen.hidden = index !== step; });
   progressMarkers.forEach((marker, index) => { marker.classList.toggle('active', index <= step); });
-  el('progress').hidden = false;
+  el('progress').hidden = step < 0;
   el('step-label').textContent = 'Step ' + (step + 1) + ' of 4 · ' + stepNames[step];
-  el('step-back').hidden = step === 0;
+  el('step-back').hidden = step < 0;
   if (step === 0) {
-    el('report-choices').replaceChildren(...categories.map(([icon, title, hint]) =>
+    el('report-choices').replaceChildren(...categoryGroups[fields.request_type.value].map(([icon, title, hint]) =>
       choiceCard(title, hint, icon, () => { fields.category.value = title; showStep(1); }, title === fields.category.value)));
   }
-  if (step === 1) states();
+  if (step === 1) {
+    el('skip-state').hidden = fields.request_type.value !== 'Enquiry';
+    states();
+  }
   if (step === 2) areas();
   if (step === 3) {
-    el('location-summary').textContent = [fields.category.value, fields.region.value, fields.local_area.value].filter(Boolean).join(' · ');
+    el('submission-heading').textContent = { Complaint: 'Tell us what happened', Enquiry: 'What would you like to know?', Feedback: 'Share your experience' }[fields.request_type.value];
+    el('location-summary').textContent = [fields.request_type.value, fields.category.value, fields.region.value, fields.local_area.value].filter(Boolean).join(' · ');
   }
   if (focus) {
-    screens[step].querySelector('h2').focus({ preventScroll: true });
-    el('progress').scrollIntoView({ block: 'start' });
+    screens.get(step).querySelector('h2').focus({ preventScroll: true });
+    (step < 0 ? screens.get(step) : el('progress')).scrollIntoView({ block: 'start' });
   }
 }
 
 el('state-search').addEventListener('input', states);
 el('area-search').addEventListener('input', areas);
 el('skip-area').onclick = () => selectArea('');
-el('step-back').onclick = () => showStep(step - 1);
+el('skip-state').onclick = () => {
+  fields.region.value = '';
+  selectArea('');
+};
+el('step-back').onclick = () => showStep(step === 3 && !fields.region.value ? 1 : step - 1);
 window.addEventListener('servicom-report-saved', () => {
   showingReceipt = true;
-  screens[step].hidden = true;
+  screens.get(step).hidden = true;
   el('progress').hidden = true;
   el('step-back').hidden = true;
 });
@@ -125,7 +151,7 @@ el('again').onclick = () => {
   fields.local_area.value = '';
   el('state-search').value = '';
   el('area-search').value = '';
-  showStep(0);
+  showStep(-1);
 };
 
 function showAccount(signUp) {
@@ -157,10 +183,10 @@ function closeAccount() {
   try { sessionStorage.setItem('servicom-voter-visited', '1'); } catch { /* The current tab still works. */ }
   el('account-screen').hidden = true;
   el('report-flow').hidden = false;
-  el('progress').hidden = showingReceipt;
+  el('progress').hidden = showingReceipt || step < 0;
   el('account').textContent = profile ? 'Log out' : 'Log in';
   if (showingReceipt) el('receipt').focus();
-  else screens[step].querySelector('h2').focus();
+  else screens.get(step).querySelector('h2').focus();
 }
 
 function toHex(bytes) {
@@ -236,7 +262,17 @@ el('fill-voter-login').onclick = () => {
   el('profile-password').value = 'Voter2026!';
   el('account-submit').focus();
 };
-showStep(0, false);
+el('portal-actions').replaceChildren(...portalActions.map(([icon, title, hint, kind]) =>
+  choiceCard(title, hint, icon, () => {
+    if (!kind) {
+      el('open-tracking').click();
+      return;
+    }
+    if (fields.request_type.value !== kind) fields.category.value = '';
+    fields.request_type.value = kind;
+    showStep(0);
+  })));
+showStep(-1, false);
 let visited = false;
 try { visited = Boolean(sessionStorage.getItem('servicom-voter-visited')); } catch { /* Show welcome screen. */ }
 if (!profile && !visited) showAccount(false);

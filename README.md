@@ -42,3 +42,11 @@ Nigeria state and local-area names are adapted from [Open Admin Data](https://op
 The local admin sign-in uses username `admin` and passphrase `Admin2026!`. The voter sign-in uses profile name `voter` and passphrase `Voter2026!`. Use **Fill details** on either screen to insert the matching credentials.
 
 These public sample credentials control the local interface only. With an admin API configured, access is governed by that backend's admin authentication. The voter app still supports guest reporting.
+
+## Tracking reports and replying
+
+Voters can select **Track this report** on their receipt or **Track report** in the header, then enter their reference. In the admin inbox, open the corresponding entry, choose a status, enter a public reply, and select **Publish update**. The tracking screen shows the newest published reply and status. Local tracking only works in the same browser profile and origin as the submission and admin update.
+
+For live tracking, set `trackingUrl` to a dedicated lookup endpoint. The frontend sends a GET request with the `reference` query parameter. Return `{"status":"In progress","reply":"Your report is under review.","updated_at":"2026-12-01T10:00:00Z"}` or 404 for an unknown reference. Use unpredictable references, rate-limit lookups, and return only status, public reply, and update time. Admin GET should include `reply` in each entry. Admin PATCH accepts `id`, `status`, and `reply`, and must save the update atomically with an update timestamp.
+
+The voter home screen offers **Submit a complaint**, **Make an enquiry**, **Track complaints**, and **Give feedback**. Tracking works with the reference from any submission type. The submission endpoint receives `request_type` as `Complaint`, `Enquiry`, or `Feedback`. Include it in admin feed records for the request-type filter. Older records display as Feedback.

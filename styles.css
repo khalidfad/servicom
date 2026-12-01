@@ -88,3 +88,20 @@ nav a[aria-current=page],nav a:hover,.mobile-link:hover{background:#303d7d;color
 .voter-signin-brand{border-radius:24px;justify-content:center}
 .voter-signin .wizard{align-content:center}
 @media(max-width:740px){.signin-layout,.election-app .voter-signin{grid-template-columns:1fr;min-height:0}.signin-layout{width:min(540px,calc(100% - 24px));margin:12px auto}.signin-brand{gap:17px}.signin-brand h1{max-width:20ch;font-size:clamp(1.8rem,7vw,2.7rem);margin-bottom:9px}.signin-brand p:last-child{max-width:42ch}.voter-signin-brand{border-radius:18px}}
+
+#public-reply,#tracking-code{width:100%;min-width:0;border:1px solid var(--line);border-radius:9px;background:#f8faff;padding:10px 12px;font:inherit;color:inherit}
+#public-reply{resize:vertical}
+#tracking{width:min(100%,510px)}
+#tracking-result{padding:16px 0}
+#tracking-result h3{font-size:1rem;margin:10px 0}
+#tracking-steps{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0}
+#tracking-steps li{padding:8px 4px;text-align:center;border-top:3px solid var(--line);color:var(--muted);font-size:.85rem}
+#tracking-steps .reached{border-color:#7e8feb}
+#tracking-steps [aria-current=step]{border-color:#344cdb;color:#213db7;font-weight:750;background:#eff2ff}
+#tracking-reply{white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid var(--line);border-radius:9px;padding:12px}
+.election-app .mobile-top{flex-wrap:wrap}
+.election-app .mobile-actions{flex-wrap:wrap}
+.portal-actions .choice-card{min-height:128px;padding:14px}
+.portal-actions .choice-card strong{font-size:1.05rem}
+.portal-actions .choice-card small{font-size:.875rem}
+@media(max-width:380px){.portal-actions .choice-card{padding:10px}.portal-actions .choice-card strong{font-size:.95rem}}

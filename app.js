@@ -41,9 +41,9 @@ function localEntries() {
   const samples = sampleCases.map(([title, category, status, daysAgo, description, rating], index) => {
     const id = 'SVC-' + String(index + 1).padStart(3, '0');
     const date = new Date(Date.now() - daysAgo * 86400000);
-    return { id, title, category, description, status: saved[id] || status, submitted_at: date.toISOString(), reporter: '', region: 'Sample region', local_area: 'Sample district', polling_unit: 'Sample unit ' + (index + 1), rating };
+    return { id, title, category, description, status, submitted_at: date.toISOString(), reporter: '', region: 'Sample region', local_area: 'Sample district', polling_unit: 'Sample unit ' + (index + 1), rating };
   });
-  return [...submissions, ...samples].map((entry) => ({ ...entry, status: saved[entry.id] || entry.status }));
+  return [...submissions, ...samples].map((entry) => ({ ...entry, ...window.servicomConfig.readUpdate(saved[entry.id]) }));
 }
 
 async function api(options) {
@@ -87,14 +87,16 @@ function categoryCounts() {
 function filteredEntries() {
   const query = byId('search').value.trim().toLowerCase();
   return state.entries.filter((entry) =>
+    (!byId('request-type').value || (entry.request_type || 'Feedback') === byId('request-type').value) &&
     (!byId('status').value || entry.status === byId('status').value) &&
     (!byId('category').value || entry.category === byId('category').value) &&
-    [entry.id, entry.title, entry.description, entry.reporter, entry.department, entry.region, entry.local_area, entry.polling_unit, entry.category]
+    [entry.id, entry.title, entry.description, entry.reporter, entry.department, entry.region, entry.local_area, entry.polling_unit, entry.category, entry.request_type]
       .some((item) => String(item || '').toLowerCase().includes(query))
   );
 }
 
 function showEntries(status = '', category = '') {
+  byId('request-type').value = '';
   byId('status').value = status;
   byId('category').value = category;
   byId('search').value = '';
@@ -158,7 +160,7 @@ function renderTable() {
     const statusClass = { 'In progress': ' progress', Resolved: ' resolved' }[entry.status] || '';
     const row = element('tr');
     const subject = element('td');
-    subject.append(label, element('small', entry.id + ' · ' + (entry.reporter || 'Anonymous')));
+    subject.append(label, element('small', entry.id + ' · ' + (entry.request_type || 'Feedback') + ' · ' + (entry.reporter || 'Anonymous')));
     const details = element('button', 'View', 'button');
     details.setAttribute('aria-label', 'View ' + entry.id);
     details.addEventListener('click', () => openEntry(entry));
@@ -246,6 +248,7 @@ function openEntry(entry) {
   byId('detail-title').textContent = entry.title;
   byId('detail-meta').textContent = entry.category + ' · ' + dateFormat.format(new Date(entry.submitted_at));
   byId('detail-fields').replaceChildren(...[
+    ['Request type', entry.request_type || 'Feedback'],
     ['Submitted by', entry.reporter || 'Anonymous'],
     ['State or region', entry.region || '—'],
     ['Local area', entry.local_area || '—'],
@@ -255,6 +258,7 @@ function openEntry(entry) {
     ['Description', entry.description],
   ].flatMap(([label, value]) => [element('dt', label), element('dd', value)]));
   byId('new-status').value = entry.status;
+  byId('public-reply').value = entry.reply || '';
   byId('save-error').textContent = '';
   byId('detail').showModal();
 }
@@ -267,13 +271,13 @@ function notify(message) {
 }
 
 function exportCsv() {
-  const columns = ['id', 'title', 'category', 'reporter', 'department', 'region', 'local_area', 'polling_unit', 'rating', 'description', 'submitted_at', 'status'];
+  const columns = ['id', 'title', 'request_type', 'category', 'reporter', 'department', 'region', 'local_area', 'polling_unit', 'rating', 'description', 'submitted_at', 'status'];
   const cell = (value) => {
     const raw = String(value ?? '');
     const safe = /^[\s\uFEFF]*[=+@-]|^[\t\r\n]/.test(raw) ? "'" + raw : raw;
     return '"' + safe.replaceAll('"', '""') + '"';
   };
-  const csv = [columns.join(','), ...filteredEntries().map((entry) => columns.map((column) => cell(entry[column])).join(','))].join('\r\n');
+  const csv = [columns.join(','), ...filteredEntries().map((entry) => columns.map((column) => cell(column === 'request_type' ? entry.request_type || 'Feedback' : entry[column])).join(','))].join('\r\n');
   const url = URL.createObjectURL(new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' }));
   const link = element('a');
   link.href = url;
@@ -303,7 +307,7 @@ function route() {
   drawChart();
 }
 
-for (const id of ['search', 'status', 'category']) {
+for (const id of ['search', 'status', 'request-type', 'category']) {
   byId(id).addEventListener(id === 'search' ? 'input' : 'change', () => { state.page = 0; renderTable(); });
 }
 byId('previous').onclick = () => { state.page--; renderTable(); };
@@ -318,22 +322,23 @@ byId('update').onsubmit = async (event) => {
   event.preventDefault();
   const selected = state.selected;
   const status = byId('new-status').value;
+  const reply = byId('public-reply').value.trim();
   const save = event.currentTarget.querySelector('button');
   save.disabled = true;
   byId('save-error').textContent = '';
   try {
     if (state.mode === 'local') {
-      selected.status = status;
-      try {
-        localStorage.setItem(localStatusKey, JSON.stringify(Object.fromEntries(state.entries.map((entry) => [entry.id, entry.status]))));
-      } catch { /* Current session still retains the edit. */ }
+      const update = { status, reply, updated_at: new Date().toISOString() };
+      const saved = JSON.parse(localStorage.getItem(localStatusKey) || '{}');
+      localStorage.setItem(localStatusKey, JSON.stringify({ ...saved, [selected.id]: update }));
+      Object.assign(selected, update);
     } else {
-      await api({ method: 'PATCH', headers: { 'Content-Type': 'application/json', 'X-Servicom-Admin': '1' }, body: JSON.stringify({ id: selected.id, status }) });
+      await api({ method: 'PATCH', headers: { 'Content-Type': 'application/json', 'X-Servicom-Admin': '1' }, body: JSON.stringify({ id: selected.id, status, reply }) });
       await load();
     }
     if (state.selected === selected) byId('detail').close();
     render();
-    notify('Entry status saved.');
+    notify('Report update published.');
   } catch (error) {
     byId('save-error').textContent = error.message;
   } finally {
@@ -342,7 +347,7 @@ byId('update').onsubmit = async (event) => {
 };
 window.addEventListener('hashchange', route);
 window.addEventListener('storage', (event) => {
-  if (!entriesUrl && (event.key === localStorageKey || event.key === null)) load();
+  if (!entriesUrl && (event.key === localStorageKey || event.key === localStatusKey || event.key === null)) load();
 });
 new ResizeObserver(drawChart).observe(byId('chart'));
 route();
