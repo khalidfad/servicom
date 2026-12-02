@@ -81,7 +81,7 @@
   .admin-app .top-meta .avatar { display: none; }
 }
 
-.admin-inec { display: block; width: 118px; height: auto; }
-.admin-inec-signin { margin-bottom: 18px; }
-.admin-inec-sidebar { margin: auto 7px 12px; }
+.admin-inec { display: block; height: auto; }
+.admin-inec-signin { width: 220px; max-width: 100%; margin-bottom: 20px; }
+.admin-inec-sidebar { width: 184px; max-width: calc(100% - 14px); margin: auto 7px 14px; }
 .admin-app .sidebar-footer { margin-top: 0; }

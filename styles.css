@@ -118,8 +118,8 @@ nav a[aria-current=page],nav a:hover,.mobile-link:hover{background:#303d7d;color
 .election-app .feedback-hero .eyebrow,.election-app .signin-brand .eyebrow{color:#e1f1e7}
 .election-app .feedback-hero p,.election-app .signin-brand p{color:#edf7f1}
 .election-app .wizard{background:#ffffffea;border:1px solid #e0ebe4;box-shadow:0 14px 50px #183e2910;border-radius:26px}
-.inec-lockup{align-self:flex-start;display:flex;background:#fff;border-radius:12px;padding:7px 10px;margin-bottom:16px}
-.inec-lockup img,.signin-inec{display:block;width:116px;height:auto}
+.inec-lockup{align-self:flex-start;display:flex;background:#fff;border-radius:12px;padding:9px 12px;margin-bottom:16px;max-width:100%}
+.inec-lockup img,.signin-inec{display:block;width:clamp(160px,48vw,205px);max-width:100%;height:auto}
 .signin-inec{margin-bottom:15px}
 .election-app .button.primary{background:#146044;border-color:#146044}
 .election-app .button.primary:hover:not(:disabled){background:#0d4933}
