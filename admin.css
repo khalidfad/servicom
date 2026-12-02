@@ -1,0 +1,82 @@
+.admin-app {
+  --ink: #1a3029;
+  --muted: #50645b;
+  --line: #dce7e0;
+  --bg: #f4f7f4;
+  --teal: #215d49;
+  --shadow: 0 2px 8px #17392a07;
+}
+
+.admin-app .shell {
+  grid-template-columns: 236px minmax(0, 1fr);
+}
+
+.admin-app .shell > #sidebar {
+  background: #fff;
+  border-right: 1px solid var(--line);
+  color: #3d5349;
+  padding: 22px 14px 18px;
+}
+
+.admin-app .brand { color: #193f31; gap: 10px; margin: 0 7px 37px; }
+.admin-app .brand small { color: #526a60; font-size: .61rem; letter-spacing: .09em; }
+.admin-app .mark { background: #245f4b; color: #fff; width: 39px; height: 39px; }
+.admin-app .nav-label { color: #51645b; margin-bottom: 8px; }
+.admin-app nav a { min-height: 43px; font-weight: 650; }
+.admin-app nav a[aria-current=page] { background: #225e49; color: #fff; }
+.admin-app nav a:hover:not([aria-current=page]) { background: #eaf2ec; color: #1c503c; }
+.admin-app nav b { background: #eaf1eb; color: #325748; }
+.admin-app nav a[aria-current=page] b { background: #ffffff26; color: #fff; }
+.admin-app nav b:empty { display: none; }
+.admin-app .mobile-link { margin: 15px 0 4px; color: #32594b; }
+.admin-app .mobile-link:hover { background: #eaf2ec; }
+.admin-app .admin-logout { color: #365747; background: #f4f7f4; border-color: var(--line); }
+.admin-app .admin-logout:hover { background: #eaf2ec; }
+.admin-app .sidebar-footer { border-color: var(--line); }
+.admin-app .sidebar-footer small { color: #53685e; }
+.admin-app .avatar { color: #1f5544; background: #e8f1ea; }
+.admin-app .top { padding-block: 12px; }
+.admin-app .top-meta { gap: 12px; }
+.admin-app .top .avatar { color: #1f5544; }
+.admin-app .top .connection { background: #e8f2eb; color: #255742 !important; }
+.admin-app .top .connection[data-mode=offline] { background: #fff0dd; color: #884614 !important; }
+.admin-app .content { padding-top: 24px; }
+.admin-app .intro { margin-bottom: 19px; }
+.admin-app .intro h1 { font-size: clamp(1.85rem, 3.4vw, 2.45rem); }
+.admin-app .primary { background: #225e49; border-color: #225e49; }
+.admin-app .primary:hover:not(:disabled) { background: #194735; }
+.admin-app .metrics { gap: 12px; }
+.admin-app .metric { min-height: 109px; padding: 12px 14px; border-radius: 12px; }
+.admin-app .metric:hover { border-color: #75a38c; }
+.admin-app .metric-head { justify-content: flex-start; }
+.admin-app .metric-head i { order: -1; width: 27px; height: 27px; color: #225e49; background: #e9f2eb; }
+.admin-app .metric:nth-child(2) i { background: #edf3fa; color: #346080; }
+.admin-app .metric:nth-child(3) i { background: #fbf0dd; color: #87551d; }
+.admin-app .metric strong { color: #245a47; }
+.admin-app .panel { border-radius: 12px; }
+.admin-app .activity canvas { height: 160px; }
+.admin-app .chart-key i { background: #2e735b; }
+.admin-app .rating-summary strong { color: #245a47; }
+.admin-app .inbox .panel-head { align-items: center; }
+.admin-app .inbox .filters { margin-top: 2px; }
+.admin-app th { background: #eff4ef; color: #40584b; }
+.admin-app td { border-color: #e7eee8; }
+.admin-app tbody tr:hover { background: #f6f9f6; }
+.admin-app .tag { border-radius: 6px; }
+.admin-app #detail { border-left: 1px solid var(--line); }
+.admin-app #detail .drawer-head { position: sticky; top: -24px; z-index: 1; padding-block: 9px; background: white; }
+.admin-app .signin-brand { background: radial-gradient(circle at 88% 5%, #387961 0, transparent 49%), linear-gradient(145deg, #225c49, #112c28); }
+.admin-app .signin-brand .brand { color: white; margin: 0; }
+.admin-app .signin-brand .brand small { color: #dcebe2; }
+.admin-app .signin-brand .mark { background: #e6f2e9; color: #215d49; }
+.admin-app .sample-login { background: #edf4ee; border-color: #dae9dd; color: #254d3b; }
+.admin-app .sample-login p { color: #3f594b; }
+
+@media (max-width: 1020px) {
+  .admin-app .shell { grid-template-columns: 195px minmax(0, 1fr); }
+}
+@media (max-width: 790px) {
+  .admin-app .shell > #sidebar { width: 225px; }
+  .admin-app .top { padding-block: 10px; }
+  .admin-app .top-meta .avatar { display: none; }
+}

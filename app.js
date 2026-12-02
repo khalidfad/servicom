@@ -43,7 +43,11 @@ function localEntries() {
     const date = new Date(Date.now() - daysAgo * 86400000);
     return { id, title, category, description, status, submitted_at: date.toISOString(), reporter: '', region: 'Sample region', local_area: 'Sample district', polling_unit: 'Sample unit ' + (index + 1), rating };
   });
-  return [...submissions, ...samples].map((entry) => ({ ...entry, ...window.servicomConfig.readUpdate(saved[entry.id]) }));
+  return [...submissions, ...samples].map((entry) => ({
+    ...entry,
+    ...window.servicomConfig.readUpdate(saved[entry.id]),
+    ...(window.eFeedbackChat.summary(entry.id) || {}),
+  }));
 }
 
 async function api(options) {
@@ -87,6 +91,7 @@ function categoryCounts() {
 function filteredEntries() {
   const query = byId('search').value.trim().toLowerCase();
   return state.entries.filter((entry) =>
+    (location.hash !== '#agents' || queueRank(entry) > 0) &&
     (!byId('request-type').value || (entry.request_type || 'Feedback') === byId('request-type').value) &&
     (!byId('status').value || entry.status === byId('status').value) &&
     (!byId('category').value || entry.category === byId('category').value) &&
@@ -109,6 +114,7 @@ function render() {
   const counts = categoryCounts();
   const chosenCategory = byId('category').value;
   byId('nav-count').textContent = state.loaded ? numberFormat.format(state.entries.length) : '';
+  byId('agent-count').textContent = state.loaded ? numberFormat.format(state.entries.filter((entry) => queueRank(entry) > 0).length) : '';
   byId('metrics').replaceChildren(...metrics.map(([label, icon, status, note]) => {
     const button = element('button', null, 'metric');
     const head = element('span', label, 'metric-head');
@@ -122,7 +128,7 @@ function render() {
   }));
   byId('category').replaceChildren(new Option('All categories', ''), ...counts.map(([category]) => new Option(category)));
   if (counts.some(([category]) => category === chosenCategory)) byId('category').value = chosenCategory;
-  const colors = ['#3f58e8', '#7484f1', '#a560b4', '#cc8631', '#49758e'];
+  const colors = ['#27644f', '#497da5', '#54967b', '#b98042', '#7682a4'];
   byId('categories').replaceChildren(...counts.slice(0, 5).map(([category, count], index) => {
     const block = element('div', null, 'category-line');
     const button = element('button');
@@ -148,8 +154,12 @@ function render() {
   drawChart();
 }
 
+function queueRank(entry) {
+  return entry.status === 'Resolved' ? 0 : entry.chat_priority === 'urgent' ? 2 : entry.chat_priority ? 1 : 0;
+}
+
 function renderTable() {
-  const entries = filteredEntries();
+  const entries = filteredEntries().sort((a, b) => queueRank(b) - queueRank(a));
   const lastPage = Math.max(0, Math.ceil(entries.length / pageSize) - 1);
   state.page = Math.min(state.page, lastPage);
   const start = state.page * pageSize;
@@ -161,6 +171,7 @@ function renderTable() {
     const row = element('tr');
     const subject = element('td');
     subject.append(label, element('small', entry.id + ' · ' + (entry.request_type || 'Feedback') + ' · ' + (entry.reporter || 'Anonymous')));
+    if (entry.chat_priority) subject.append(element('small', entry.chat_priority === 'urgent' ? 'Urgent · Agent requested' : 'Agent requested', 'queue-label'));
     const details = element('button', 'View', 'button');
     details.setAttribute('aria-label', 'View ' + entry.id);
     details.addEventListener('click', () => openEntry(entry));
@@ -173,7 +184,9 @@ function renderTable() {
   }));
   if (!visible.length) {
     const row = element('tr');
-    const message = element('td', !state.loaded ? 'No entries loaded.' : state.entries.length ? 'No entries match your filters.' : 'Election feedback will appear here.', 'empty');
+    const message = element('td', !state.loaded ? 'No entries loaded.' : location.hash === '#agents' && !state.entries.some((entry) => queueRank(entry) > 0)
+      ? 'There are no open agent requests.'
+      : state.entries.length ? 'No entries match your filters.' : 'Election feedback will appear here.', 'empty');
     message.colSpan = 5;
     row.append(message);
     byId('rows').append(row);
@@ -216,7 +229,7 @@ function drawChart() {
   const step = plotWidth / span;
   for (let tick = 0; tick <= 4; tick++) {
     const y = floor - (floor - top) * tick / 4;
-    ctx.strokeStyle = '#e2e9f0';
+    ctx.strokeStyle = '#e2eae6';
     ctx.beginPath();
     ctx.moveTo(left, y);
     ctx.lineTo(width - 8, y);
@@ -225,8 +238,8 @@ function drawChart() {
     ctx.fillText(String(max * tick / 4), 0, y + 4);
   }
   const gradient = ctx.createLinearGradient(0, top, 0, floor);
-  gradient.addColorStop(0, '#3c52e4');
-  gradient.addColorStop(1, '#a4b3ff');
+  gradient.addColorStop(0, '#225f4b');
+  gradient.addColorStop(1, '#9dcebb');
   const labelInterval = Math.ceil(65 / step);
   days.forEach(([label, count], index) => {
     const center = left + step * (index + .5);
@@ -261,6 +274,9 @@ function openEntry(entry) {
   byId('public-reply').value = entry.reply || '';
   byId('save-error').textContent = '';
   byId('detail').showModal();
+  byId('agent-chat').hidden = true;
+  byId('agent-chat-form').reset();
+  refreshAgentChat();
 }
 
 let toastTimer;
@@ -292,18 +308,26 @@ function setMenu(open) {
 }
 
 function route() {
-  const entries = location.hash === '#entries';
-  const title = entries ? 'All entries' : 'Overview';
+  const view = location.hash === '#agents' ? 'agents' : location.hash === '#entries' ? 'entries' : 'overview';
+  const copy = {
+    overview: ['Overview', 'Monitor polling-place feedback and follow up on issues.', 'Recent feedback', 'Latest submissions from the voter portal.'],
+    entries: ['Inbox', 'Search, review and manage election feedback.', 'All entries', 'Complaints, enquiries and feedback from the voter portal.'],
+    agents: ['Agent queue', 'Review requests for human support and reply to voters.', 'Open conversations', 'Urgent requests appear first. Open a report to reply.'],
+  };
+  const [title, subtitle, inbox, description] = copy[view];
   byId('title').textContent = title;
   byId('crumb').textContent = title;
-  byId('subtitle').textContent = entries ? 'Search, review and manage election feedback.' : 'Monitor polling-place feedback and follow up on issues.';
-  byId('overview').hidden = entries;
-  byId('inbox-title').textContent = entries ? 'Submission inbox' : 'Recent feedback';
+  byId('subtitle').textContent = subtitle;
+  byId('overview').hidden = view !== 'overview';
+  byId('inbox-title').textContent = inbox;
+  byId('inbox-description').textContent = description;
   document.querySelectorAll('[data-view]').forEach((link) => {
-    if (link.dataset.view === (entries ? 'entries' : 'overview')) link.setAttribute('aria-current', 'page');
+    if (link.dataset.view === view) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   });
+  state.page = 0;
   setMenu(false);
+  renderTable();
   drawChart();
 }
 
@@ -313,7 +337,14 @@ for (const id of ['search', 'status', 'request-type', 'category']) {
 byId('previous').onclick = () => { state.page--; renderTable(); };
 byId('next').onclick = () => { state.page++; renderTable(); };
 byId('menu').onclick = () => setMenu(!byId('sidebar').classList.contains('open'));
-document.querySelector('nav').addEventListener('click', () => setMenu(false));
+document.querySelector('nav').addEventListener('click', ({ target }) => {
+  const link = target.closest('[data-view]');
+  if (!link) return;
+  for (const id of ['search', 'status', 'request-type', 'category']) byId(id).value = '';
+  state.page = 0;
+  setMenu(false);
+  renderTable();
+});
 byId('period').onchange = drawChart;
 byId('export').onclick = exportCsv;
 byId('refresh').onclick = () => load(true);
@@ -347,8 +378,59 @@ byId('update').onsubmit = async (event) => {
 };
 window.addEventListener('hashchange', route);
 window.addEventListener('storage', (event) => {
-  if (!entriesUrl && (event.key === localStorageKey || event.key === localStatusKey || event.key === null)) load();
+  if (!entriesUrl && (event.key === localStorageKey || event.key === localStatusKey || event.key?.startsWith(window.eFeedbackChat.prefix) || event.key === null)) load();
 });
+const chat = window.eFeedbackChat;
+let displayedThread = '';
+let readingChat = false;
+async function refreshAgentChat() {
+  if (readingChat || !byId('detail').open || !state.selected) return;
+  const id = state.selected.id;
+  readingChat = true;
+  try {
+    const thread = await chat.read(id, 'agent');
+    if (!byId('detail').open || state.selected.id !== id || !thread) return;
+    const signature = JSON.stringify(thread.messages);
+    if (displayedThread !== id + signature) {
+      chat.render(byId('agent-messages'), thread.messages);
+      displayedThread = id + signature;
+    }
+    byId('agent-chat').hidden = false;
+    byId('agent-chat-status').textContent = thread.priority === 'urgent' ? 'Urgent handoff' : 'Human support requested';
+  } catch (error) {
+    if (state.selected.id === id && state.selected.chat_priority) {
+      byId('agent-chat').hidden = false;
+      byId('agent-chat-status').textContent = error.message;
+    }
+  } finally {
+    readingChat = false;
+  }
+}
+byId('agent-chat-form').onsubmit = async (event) => {
+  event.preventDefault();
+  const input = byId('agent-message');
+  const text = input.value.trim();
+  if (!text) return;
+  const button = event.currentTarget.querySelector('button');
+  button.disabled = true;
+  try {
+    await chat.send(state.selected.id, 'agent', text);
+    if (input.value.trim() === text) input.value = '';
+    await refreshAgentChat();
+  } catch (error) {
+    byId('agent-chat-status').textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
+};
+window.addEventListener('storage', (event) => {
+  if (event.key?.startsWith(chat.prefix)) refreshAgentChat();
+});
+setInterval(() => {
+  if (document.hidden) return;
+  refreshAgentChat();
+  if (!chat.local && window.servicomConfig.adminChatUrl && !byId('detail').open) load();
+}, 4000);
 new ResizeObserver(drawChart).observe(byId('chart'));
 route();
 load();

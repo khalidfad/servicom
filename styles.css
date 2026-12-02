@@ -105,3 +105,96 @@ nav a[aria-current=page],nav a:hover,.mobile-link:hover{background:#303d7d;color
 .portal-actions .choice-card strong{font-size:1.05rem}
 .portal-actions .choice-card small{font-size:.875rem}
 @media(max-width:380px){.portal-actions .choice-card{padding:10px}.portal-actions .choice-card strong{font-size:.95rem}}
+
+/* Voter portal theme */
+.election-app{--ink:#152c26;--muted:#4e655d;--line:#dce8e0;--teal:#146044;background:linear-gradient(160deg,#ebf6ef 0,#f3f8f5 45%,#edf4fb 100%)}
+.election-app .mobile-top{background:#fff;border-color:#e2ece5}
+.election-app .mobile-top .brand{color:#123a2b;font-size:1.4rem;letter-spacing:-.055em}
+.election-app .mobile-top .brand small{color:#2c507d;font-size:.62rem;letter-spacing:.025em;margin-top:3px}
+.election-app .mark{background:#daf0e2;color:#146044}
+.election-app .mobile-content{gap:20px}
+.election-app .feedback-hero,.election-app .signin-brand{background:radial-gradient(circle at 91% 4%,#388d77 0,transparent 50%),linear-gradient(145deg,#165f43,#153d52);color:#fff}
+.election-app .feedback-hero h1{font-weight:760;letter-spacing:-.055em}
+.election-app .feedback-hero .eyebrow,.election-app .signin-brand .eyebrow{color:#e1f1e7}
+.election-app .feedback-hero p,.election-app .signin-brand p{color:#edf7f1}
+.election-app .wizard{background:#ffffffea;border:1px solid #e0ebe4;box-shadow:0 14px 50px #183e2910;border-radius:26px}
+.inec-lockup{align-self:flex-start;display:flex;background:#fff;border-radius:12px;padding:7px 10px;margin-bottom:16px}
+.inec-lockup img,.signin-inec{display:block;width:116px;height:auto}
+.signin-inec{margin-bottom:15px}
+.election-app .button.primary{background:#146044;border-color:#146044}
+.election-app .button.primary:hover:not(:disabled){background:#0d4933}
+.election-app .steps i.active{background:#207759}
+.election-app .choice-card{border-color:#dceae1;color:#15382c}
+.election-app .choice-card:hover,.election-app .choice-card[aria-pressed=true]{background:#e8f5ed;border-color:#73aa90}
+.election-app .choice-icon{background:#e1f1e7;color:#176044;border-radius:50%;width:36px;height:36px}
+.election-app .portal-actions .choice-card{background:#f3f8f3;border-color:#e0ebe2;border-radius:21px;min-height:144px}
+.election-app .portal-actions .choice-card:nth-child(2),.election-app .portal-actions .choice-card:nth-child(3){background:#edf4fc;border-color:#dce8f7;color:#193f6f}
+.election-app .portal-actions .choice-card:nth-child(2) .choice-icon,.election-app .portal-actions .choice-card:nth-child(3) .choice-icon{background:#dceaff;color:#234e85}
+.election-app .portal-actions .choice-card:hover{border-color:#5f9b80}
+.election-app .portal-actions .choice-card small{color:#435f54}
+.election-app .location-summary,.election-app .quiet{background:#e7f2fc;color:#204c77;border-color:#e0ebf8}
+.election-app .splash{background:radial-gradient(ellipse at 38% 12%,#237c5a,#153d52 65%)}
+.chat-dialog{width:min(100%,530px)}
+.faq-topics,.chat-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
+.faq-topics .button{min-height:35px;color:#1c536d;background:#f0f7fb}
+.chat-actions a,.chat-messages a{color:#205b85;text-decoration:underline;text-underline-offset:3px;font-size:.875rem}
+.chat-actions a{align-self:center;padding:5px}
+.chat-messages{list-style:none;padding:0;max-height:40dvh;overflow:auto;display:grid;gap:9px;margin:14px 0}
+.chat-messages:empty,#chat-notice:empty{display:none}
+.chat-messages li{background:#e9f4ee;border-radius:14px;padding:9px 12px;max-width:94%;overflow-wrap:anywhere;width:fit-content}
+.chat-messages li[data-role=voter]{margin-left:auto;background:#e9f1ff}
+.chat-messages li strong{font-size:.8rem;color:#225243}
+.chat-messages li p{white-space:pre-wrap}
+#chat-notice,#agent-chat-status{color:#3b536f;font-size:.875rem;margin:8px 0}
+#chat-input,#agent-message{width:100%;min-width:0;resize:vertical;border:1px solid var(--line);border-radius:9px;padding:10px 12px;font:inherit}
+#agent-chat{margin:16px 0;padding:12px;border:1px solid var(--line);border-radius:12px}
+.queue-label{color:#8d3d14;font-weight:750}
+@media(max-width:740px){.election-app .mobile-content{gap:12px}.election-app .feedback-hero{padding:20px}.election-app .portal-actions .choice-card{min-height:132px}.inec-lockup{margin-bottom:12px}}
+
+.election-app .mobile-content { padding-bottom: calc(98px + env(safe-area-inset-bottom, 0px)); }
+.chat-launcher {
+  position: fixed;
+  inset: auto calc(18px + env(safe-area-inset-right, 0px)) calc(18px + env(safe-area-inset-bottom, 0px)) auto;
+  z-index: 4;
+  display: grid;
+  width: 58px;
+  height: 58px;
+  place-items: center;
+  border: 1px solid #ffffffc0;
+  border-radius: 50%;
+  background: #146044;
+  color: #fff;
+  box-shadow: 0 5px 16px #173d3754;
+  transition: background .18s, transform .18s;
+}
+.chat-launcher:hover { background: #0d4933; transform: translateY(-2px); }
+.chat-launcher:focus-visible { outline-color: #24558a; }
+.chat-launcher-icon {
+  position: relative;
+  width: 24px;
+  height: 18px;
+  border: 2px solid currentColor;
+  border-radius: 6px;
+  margin-top: -3px;
+}
+.chat-launcher-icon::before {
+  position: absolute;
+  content: '';
+  bottom: -5px;
+  left: 3px;
+  width: 6px;
+  height: 6px;
+  border-left: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  background: #146044;
+  transform: skewY(-33deg);
+}
+.chat-launcher:hover .chat-launcher-icon::before { background: #0d4933; }
+.chat-launcher-icon::after {
+  position: absolute;
+  content: '';
+  inset: 5px 4px auto;
+  height: 4px;
+  border-top: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+}

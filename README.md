@@ -50,3 +50,17 @@ Voters can select **Track this report** on their receipt or **Track report** in 
 For live tracking, set `trackingUrl` to a dedicated lookup endpoint. The frontend sends a GET request with the `reference` query parameter. Return `{"status":"In progress","reply":"Your report is under review.","updated_at":"2026-12-01T10:00:00Z"}` or 404 for an unknown reference. Use unpredictable references, rate-limit lookups, and return only status, public reply, and update time. Admin GET should include `reply` in each entry. Admin PATCH accepts `id`, `status`, and `reply`, and must save the update atomically with an update timestamp.
 
 The voter home screen offers **Submit a complaint**, **Make an enquiry**, **Track complaints**, and **Give feedback**. Tracking works with the reference from any submission type. The submission endpoint receives `request_type` as `Complaint`, `Enquiry`, or `Feedback`. Include it in admin feed records for the request-type filter. Older records display as Feedback.
+
+## e-Feedback branding and voter support
+
+The public app is e-Feedback, powered by Servicom. The INEC logo is sourced from the [INEC Polling Units Directory](https://www.inecnigeria.org/polling-units). FAQ content is paraphrased from INEC's [voter education FAQ](https://inecnigeria.org/voters/education?tab=faqs), [registration portal](https://cvr.inecnigeria.org/Public/getStarted), and polling-unit directory. The interface takes visual cues from the supplied Behance survey reference.
+
+The built-in assistant matches questions to a reviewed FAQ and links to the official source. It uses local rules and requires no model API. Questions without a clear match invite the voter to ask an agent. An urgent category, explicit urgency control, safety keywords, or a request for a human can open a handoff. Human requests keep the conversation reference and transcript. Agents open the entry in the admin inbox and reply in **Agent conversation**. Urgent requests are marked and sorted ahead of other open entries.
+
+With the API settings empty, the conversation and queue work across the voter and admin tabs in the same browser profile. No external service or human is contacted in this mode. Shared operation requires staffed agents and configuring `voterChatUrl` and `adminChatUrl` alongside the existing submission, tracking and admin endpoints.
+
+- Voter chat endpoint accepts GET by `reference` and POST with `{action:"handoff",priority,messages}` or `{action:"message",text}`. With no reference, handoff creates a new inbox entry and an unpredictable reference. With a reference, it attaches to the existing entry. Handoff is idempotent for an existing reference.
+- Admin chat endpoint accepts authorized GET by `reference` and POST with `{action:"message",text}`. Both endpoints return `{reference,priority,messages:[{role,text,source}]}` and 404 when a conversation is missing. Assign voter and agent roles on the server. Validate or rederive assistant content, enforce authorization and rate limits, append atomically, and avoid storing sensitive details in request logs.
+- The admin feed returns `chat_priority` as `normal` or `urgent` for queued cases. Backend moderation should apply urgent routing server-side as well. The frontend polls open conversations every four seconds when connected and actively viewed.
+
+Open voter support using the floating chat icon in the bottom-right corner.

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#172c90">
-<title>Servicom · Election feedback</title>
+<meta name="theme-color" content="#146044">
+<title>e-Feedback · Powered by Servicom</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -14,16 +14,20 @@
 <script src="mobile.js" defer></script>
 <script src="wizard.js" defer></script>
 <script src="tracking.js" defer></script>
+<script src="faq.js" defer></script>
+<script src="conversation.js" defer></script>
+<script src="voter-chat.js" defer></script>
 <script src="pwa.js" defer></script>
 </head>
 <body class="mobile-page election-app">
-<div class="splash" id="splash" aria-hidden="true"><span class="mark">✳</span><strong>servicom</strong><span>Election feedback</span></div>
+<div class="splash" id="splash" aria-hidden="true"><span class="mark">✳</span><strong>e-Feedback</strong><span>Powered by Servicom</span></div>
 <header class="mobile-top">
-  <a class="brand" href="mobile.html"><span class="mark" aria-hidden="true">✳</span>servicom</a>
+  <a class="brand" href="mobile.html"><span class="mark" aria-hidden="true">✳</span><span>e-Feedback<small>Powered by Servicom</small></span></a>
   <div class="mobile-actions"><button class="button" id="install" type="button" hidden>Install app</button><button class="button" id="open-tracking" type="button">Track report</button><button class="button" id="account" type="button">Log in</button></div>
 </header>
 <main class="mobile-content" id="mobile-content">
   <aside class="feedback-hero" id="feedback-hero">
+    <div class="inec-lockup"><img src="inec-logo.png" alt="INEC"></div>
     <p class="eyebrow">ELECTION FEEDBACK</p>
     <h1>Your election experience matters.</h1>
     <p>Tell us what you saw at a polling place, from access and queues to helpful service.</p>
@@ -95,7 +99,7 @@
       <button class="button wizard-back" id="step-back" type="button" hidden>Back</button>
     </div>
     <section id="account-screen" class="screen signin-card" hidden>
-      <p class="eyebrow">SERVICOM VOTER APP</p>
+      <img class="signin-inec" src="inec-logo.png" alt="INEC"><p class="eyebrow">VOTER PORTAL</p>
       <h2 id="account-title" tabindex="-1">Log in</h2>
       <p id="account-description" class="muted"></p>
       <form id="account-form">
@@ -127,8 +131,23 @@
     <h3>Report progress</h3>
     <ol id="tracking-steps"><li>New</li><li>In progress</li><li>Resolved</li></ol>
     <p class="muted" id="tracking-updated"></p>
-    <h3>Servicom reply</h3><p id="tracking-reply"></p>
+    <h3>Servicom reply</h3><p id="tracking-reply"></p><button class="button" id="tracking-chat" type="button">Chat about this report</button>
   </section>
+</dialog>
+<button class="chat-launcher" id="open-chat" type="button" aria-label="Ask for help" aria-haspopup="dialog" aria-controls="voter-chat">
+  <span class="chat-launcher-icon" aria-hidden="true"></span>
+</button>
+<dialog id="voter-chat" class="chat-dialog" aria-labelledby="chat-title">
+  <div class="drawer-head"><h2 id="chat-title">Voter support</h2><button class="icon" id="close-chat" type="button" aria-label="Close support">×</button></div>
+  <p class="muted" id="chat-mode"></p>
+  <div class="faq-topics" id="faq-topics" aria-label="Common questions"></div>
+  <ol class="chat-messages" id="chat-messages" aria-live="polite"></ol>
+  <p id="chat-notice" role="status"></p>
+  <form id="voter-chat-form">
+    <label for="chat-input">Your message</label><textarea id="chat-input" rows="2" maxlength="2000" required placeholder="Type your question or message"></textarea>
+    <button type="submit" class="button primary">Send message</button>
+  </form>
+  <div class="chat-actions"><button type="button" class="button" id="request-agent">Talk to a human agent</button><button type="button" class="button" id="request-urgent">Urgent issue</button><a href="https://www.inecnigeria.org/contact">INEC contact centre</a></div>
 </dialog>
 <noscript><p class="notice">Enable JavaScript to complete an election feedback report.</p></noscript>
 </body>

@@ -59,6 +59,7 @@
         ? 'Updated ' + new Intl.DateTimeFormat('en-NG', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Africa/Lagos' }).format(updated)
         : '';
       get('tracking-reply').textContent = report.reply || 'No reply yet.';
+      get('tracking-chat').dataset.reference = report.id || reference;
       result.hidden = false;
       message.textContent = 'Current status: ' + report.status;
     } catch (error) {

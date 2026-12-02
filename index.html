@@ -3,14 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Servicom · Admin workspace</title>
+<title>e-Feedback · Servicom Admin</title>
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="admin.css">
 <script src="config.js" defer></script>
+<script src="faq.js" defer></script>
+<script src="conversation.js" defer></script>
 <script src="admin-login.js" defer></script>
 </head>
-<body>
+<body class="admin-app">
 <main class="signin-layout" id="admin-signin" hidden>
-  <aside class="signin-brand"><a class="brand" href="index.html"><span class="mark" aria-hidden="true">✳</span>servicom</a><div><p class="eyebrow">ADMIN WORKSPACE</p><h1>Election feedback, in one place.</h1><p>Review reports from polling places and track what needs follow-up.</p></div></aside>
+  <aside class="signin-brand"><a class="brand" href="index.html"><span class="mark" aria-hidden="true">✳</span><span>e-Feedback<small>Powered by Servicom</small></span></a><div><p class="eyebrow">ADMIN WORKSPACE</p><h1>Election feedback, in one place.</h1><p>Review reports from polling places and track what needs follow-up.</p></div></aside>
   <section class="signin-card" aria-labelledby="signin-title">
     <p class="eyebrow">SERVICOM ADMIN</p>
     <h2 id="signin-title" tabindex="-1">Log in to your workspace</h2>
@@ -26,32 +29,33 @@
 </main>
 <div class="shell" id="admin-workspace" hidden>
 <aside id="sidebar">
-  <a class="brand" href="#overview"><span class="mark" aria-hidden="true">✳</span><span>servicom<small>ADMIN WORKSPACE</small></span></a>
+  <a class="brand" href="#overview"><span class="mark" aria-hidden="true">✳</span><span>e-Feedback<small>POWERED BY SERVICOM</small></span></a>
   <nav aria-label="Workspace">
     <span class="nav-label">Workspace</span>
     <a href="#overview" data-view="overview"><span aria-hidden="true">▦</span> Overview</a>
-    <a href="#entries" data-view="entries"><span aria-hidden="true">☷</span> All entries <b id="nav-count"></b></a>
+    <a href="#entries" data-view="entries"><span aria-hidden="true">☷</span> Inbox <b id="nav-count"></b></a>
+    <a href="#agents" data-view="agents"><span aria-hidden="true">◉</span> Agent queue <b id="agent-count"></b></a>
   </nav>
   <a class="mobile-link" href="mobile.html" target="_blank" rel="noopener">Open feedback app</a>
   <button class="button admin-logout" id="admin-logout" type="button">Log out</button>
   <div class="sidebar-footer"><span class="avatar">SC</span><div><strong>Servicom Admin</strong><small>Service desk</small></div></div>
 </aside>
 <main>
-  <header class="top"><div><button id="menu" class="icon" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">☰</button><span>Workspace</span><span aria-hidden="true"> / </span><strong id="crumb">Overview</strong></div><span class="connection" id="connection" role="status">Connecting…</span></header>
+  <header class="top"><div><button id="menu" class="icon" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">☰</button><span>Workspace</span><span class="crumb-divider" aria-hidden="true">/</span><strong id="crumb">Overview</strong></div><div class="top-meta"><span class="connection" id="connection" role="status">Connecting…</span><span class="avatar" aria-hidden="true">SC</span></div></header>
   <div class="content">
     <section class="intro"><div><p class="eyebrow">ELECTION MONITORING</p><h1 id="title">Overview</h1><p id="subtitle">Monitor mobile submissions and follow up on service issues.</p></div><button class="button primary" id="export"><span aria-hidden="true">⤓</span> Export CSV</button></section>
     <div id="notice" role="status" hidden></div>
     <div id="overview">
       <section class="metrics" id="metrics" aria-label="Submission counts"></section>
       <section class="panels" aria-label="Submission analytics">
-        <article class="panel activity"><div class="panel-head"><div><h2>Submission activity</h2><p>Mobile entries received over time</p></div><select id="period" aria-label="Activity period"><option value="7">Last 7 days</option><option value="14">Last 14 days</option><option value="30">Last 30 days</option></select></div><canvas id="chart" role="img" aria-label="Submission activity"></canvas><p class="chart-key"><i></i> Mobile entries</p></article>
-        <article class="panel breakdown"><div class="panel-head"><div><h2>Entry categories</h2><p>What voters are reporting</p></div></div><div id="categories"></div><div class="rating-summary" id="rating-summary"></div></article>
+        <article class="panel activity"><div class="panel-head"><div><h2>Submission activity</h2><p>Reports received over time</p></div><select id="period" aria-label="Activity period"><option value="7">Last 7 days</option><option value="14">Last 14 days</option><option value="30">Last 30 days</option></select></div><canvas id="chart" role="img" aria-label="Submission activity"></canvas><p class="chart-key"><i></i> Reports received</p></article>
+        <article class="panel breakdown"><div class="panel-head"><div><h2>Feedback by category</h2><p>What voters are reporting</p></div></div><div id="categories"></div><div class="rating-summary" id="rating-summary"></div></article>
       </section>
     </div>
     <section class="panel inbox" id="inbox" aria-labelledby="inbox-title">
-      <div class="panel-head"><div><h2 id="inbox-title">Recent feedback</h2><p>Feedback received from the Servicom election form</p></div><button class="button" id="refresh">↻ Refresh</button></div>
+      <div class="panel-head"><div><h2 id="inbox-title">Recent feedback</h2><p id="inbox-description">Latest submissions from the voter portal.</p></div><button class="button" id="refresh">↻ Refresh</button></div>
       <div class="filters"><label class="search"><span aria-hidden="true">⌕</span><input type="search" id="search" aria-label="Search entries" placeholder="Search entries…"></label><select id="status" aria-label="Filter by status"><option value="">All statuses</option><option>New</option><option>In progress</option><option>Resolved</option></select><select id="request-type" aria-label="Filter by request type"><option value="">All request types</option><option>Complaint</option><option>Enquiry</option><option>Feedback</option></select><select id="category" aria-label="Filter by category"><option value="">All categories</option></select></div>
-      <div class="table-scroll"><table><thead><tr><th scope="col">Entry</th><th scope="col">Category</th><th scope="col">Submitted</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Details</span></th></tr></thead><tbody id="rows"></tbody></table></div>
+      <div class="table-scroll"><table><thead><tr><th scope="col">Report</th><th scope="col">Topic</th><th scope="col">Submitted</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Details</span></th></tr></thead><tbody id="rows"></tbody></table></div>
       <div class="paging"><span id="results" aria-live="polite"></span><div><button class="button" id="previous">Previous</button> <button class="button" id="next">Next</button></div></div>
     </section>
   </div>
@@ -61,6 +65,11 @@
   <div class="drawer-head"><p class="eyebrow" id="detail-id"></p><button id="close" class="icon" aria-label="Close entry">×</button></div>
   <h2 id="detail-title"></h2><p class="muted" id="detail-meta"></p>
   <dl id="detail-fields"></dl>
+  <section id="agent-chat" hidden aria-labelledby="agent-chat-title">
+    <h3 id="agent-chat-title">Agent conversation</h3><p id="agent-chat-status" role="status"></p>
+    <ol class="chat-messages" id="agent-messages" aria-live="polite"></ol>
+    <form id="agent-chat-form"><label for="agent-message">Message to the voter</label><textarea id="agent-message" rows="2" maxlength="2000" required></textarea><button class="button primary" type="submit">Send chat message</button></form>
+  </section>
   <form id="update"><label for="new-status">Entry status</label><select id="new-status"><option>New</option><option>In progress</option><option>Resolved</option></select><label for="public-reply">Reply to the reporter</label><p class="muted">The reporter can read this reply on the tracking screen.</p><textarea id="public-reply" rows="5" maxlength="2000" placeholder="Share what was reviewed or what happens next"></textarea><button class="button primary">Publish update</button><p id="save-error" role="alert"></p></form>
 </dialog>
 <div id="toast" role="status"></div>

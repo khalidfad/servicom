@@ -6,6 +6,8 @@ window.servicomConfig = {
   submissionUrl: '',
   // Optional public endpoint for looking up a report by reference.
   trackingUrl: '',
+  voterChatUrl: '',
+  adminChatUrl: '',
   readUpdate(update) {
     if (typeof update === 'string') return { status: update };
     return update || {};

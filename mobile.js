@@ -65,6 +65,7 @@ form.addEventListener('submit', async (event) => {
     document.getElementById('track-receipt').dataset.reference = reference;
     receipt.hidden = false;
     receipt.focus();
+    window.dispatchEvent(new CustomEvent('efeedback-submitted', { detail: { ...values, reference } }));
   } catch (error) {
     errorMessage.textContent = error instanceof TypeError || error instanceof SyntaxError
       ? 'Servicom is unavailable. Please try again.'
