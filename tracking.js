@@ -9,6 +9,8 @@
   const message = get('tracking-message');
   const { trackingUrl, submissionUrl, localStorageKey, localStatusKey, readUpdate } = window.servicomConfig;
   const local = !submissionUrl && !trackingUrl;
+  const references = window.eFeedbackReferences;
+  const dateFormat = new Intl.DateTimeFormat('en-NG', { dateStyle: 'medium', timeZone: 'Africa/Lagos' });
   let lastReference = '';
   let requestNumber = 0;
 
@@ -30,7 +32,8 @@
   }
 
   async function check() {
-    const reference = code.value.trim();
+    const reference = references.normalize(code.value);
+    code.value = reference;
     const request = ++requestNumber;
     lastReference = reference;
     result.hidden = true;
@@ -71,7 +74,30 @@
     }
   }
 
+  function renderRecent() {
+    const items = references.recent();
+    get('recent-references').hidden = !items.length;
+    get('recent-reference-list').replaceChildren(...items.map(({ id, type, date }) => {
+      const item = document.createElement('li');
+      const button = document.createElement('button');
+      button.className = 'button';
+      button.type = 'button';
+      const label = document.createElement('strong');
+      label.textContent = id;
+      const detail = document.createElement('small');
+      detail.textContent = (type || 'Report') + (Number.isFinite(Date.parse(date)) ? ' · ' + dateFormat.format(new Date(date)) : '');
+      button.append(label, detail);
+      button.onclick = () => {
+        code.value = id;
+        check();
+      };
+      item.append(button);
+      return item;
+    }));
+  }
+
   function open(reference = '') {
+    renderRecent();
     code.value = reference;
     lastReference = '';
     result.hidden = true;

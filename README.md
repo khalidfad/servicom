@@ -64,3 +64,5 @@ With the API settings empty, the conversation and queue work across the voter an
 - The admin feed returns `chat_priority` as `normal` or `urgent` for queued cases. Backend moderation should apply urgent routing server-side as well. The frontend polls open conversations every four seconds when connected and actively viewed.
 
 Open voter support using the floating chat icon in the bottom-right corner.
+
+New browser-local references use request prefixes such as `ENQ`, `CMP`, `FDB`, and `CHT` and four blocks of randomly generated characters. The tracking screen accepts the new format with or without spaces or hyphens and keeps accepting previous references. New receipts can be copied and are recorded in the browser's recent reference list. The list stores reference, request type, and date, and is only available on the same browser profile. The backend owns reference generation in shared mode and should use the same format for new records if desired. Recovering a reference on another device requires a verified account or contact recovery flow on the backend.

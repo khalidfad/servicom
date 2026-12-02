@@ -10,6 +10,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="styles.css">
 <script src="config.js" defer></script>
+<script src="references.js" defer></script>
 <script src="locations.js" defer></script>
 <script src="mobile.js" defer></script>
 <script src="wizard.js" defer></script>
@@ -92,7 +93,10 @@
       </section>
       <section id="receipt" hidden tabindex="-1">
         <span class="receipt-mark" aria-hidden="true">✓</span>
-        <h2 id="receipt-title">Feedback received</h2><p id="reference"></p>
+        <h2 id="receipt-title">Feedback received</h2>
+        <p>Your reference</p><strong id="reference" class="receipt-reference"></strong>
+        <button id="copy-reference" class="button" type="button">Copy reference</button>
+        <p id="copy-reference-result" role="status"></p>
         <button id="track-receipt" class="button" type="button">Track this report</button>
         <button id="again" class="button primary" type="button">Start another report</button>
       </section>
@@ -123,10 +127,14 @@
   <p class="muted">Enter the reference you received after sending feedback.</p>
   <form id="tracking-form">
     <label for="tracking-code">Report reference</label>
-    <input id="tracking-code" required maxlength="120" autocapitalize="characters" placeholder="SVC-…" autocomplete="off">
+    <input id="tracking-code" required maxlength="120" autocapitalize="characters" placeholder="ENQ-7K2M-9X4T-6W8P-3H5D" autocomplete="off">
     <button class="button primary" type="submit">Check status</button>
     <p id="tracking-message" role="status"></p>
   </form>
+  <section id="recent-references" hidden aria-labelledby="recent-reference-title">
+    <h3 id="recent-reference-title">Recent references on this browser</h3>
+    <ul id="recent-reference-list"></ul>
+  </section>
   <section id="tracking-result" hidden aria-live="polite">
     <h3>Report progress</h3>
     <ol id="tracking-steps"><li>New</li><li>In progress</li><li>Resolved</li></ol>
@@ -134,6 +142,12 @@
     <h3>Servicom reply</h3><p id="tracking-reply"></p><button class="button" id="tracking-chat" type="button">Chat about this report</button>
   </section>
 </dialog>
+<div class="chat-nudge" id="chat-nudge" hidden>
+  <button class="chat-nudge-action" id="chat-nudge-action" type="button">
+    <strong>Have an enquiry?</strong><span>Start a chat for help.</span>
+  </button>
+  <button class="icon chat-nudge-dismiss" id="chat-nudge-dismiss" type="button" aria-label="Dismiss chat tip">×</button>
+</div>
 <button class="chat-launcher" id="open-chat" type="button" aria-label="Ask for help" aria-haspopup="dialog" aria-controls="voter-chat">
   <span class="chat-launcher-icon" aria-hidden="true"></span>
 </button>

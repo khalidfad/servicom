@@ -35,7 +35,7 @@ form.addEventListener('submit', async (event) => {
   if (!pending || pending.signature !== signature) {
     const bytes = crypto.getRandomValues(new Uint8Array(16));
     const id = Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
-    pending = { signature, id };
+    pending = { signature, id, reference: window.eFeedbackReferences.create(values.request_type) };
   }
   submit.disabled = true;
   try {
@@ -52,7 +52,7 @@ form.addEventListener('submit', async (event) => {
       }
       reference = body.id;
     } else {
-      reference = 'SVC-' + pending.id.slice(0, 12).toUpperCase();
+      reference = pending.reference;
       const entries = JSON.parse(localStorage.getItem(localStorageKey) || '[]');
       entries.unshift({ ...values, id: reference, status: 'New', submitted_at: new Date().toISOString() });
       localStorage.setItem(localStorageKey, JSON.stringify(entries));
@@ -61,7 +61,9 @@ form.addEventListener('submit', async (event) => {
     form.reset();
     window.dispatchEvent(new Event('servicom-report-saved'));
     document.getElementById('receipt-title').textContent = submissionUrl ? 'Feedback received' : 'Feedback saved on this device';
-    document.getElementById('reference').textContent = 'Reference ' + reference;
+    window.eFeedbackReferences.remember(reference, values.request_type);
+    document.getElementById('reference').textContent = reference;
+    document.getElementById('copy-reference-result').textContent = '';
     document.getElementById('track-receipt').dataset.reference = reference;
     receipt.hidden = false;
     receipt.focus();
@@ -77,3 +79,19 @@ form.addEventListener('submit', async (event) => {
   }
 });
 
+
+document.getElementById('copy-reference').onclick = async () => {
+  const reference = document.getElementById('reference');
+  const status = document.getElementById('copy-reference-result');
+  try {
+    await navigator.clipboard.writeText(reference.textContent);
+    status.textContent = 'Reference copied.';
+  } catch {
+    const selection = window.getSelection();
+    const range = document.createRange();
+    range.selectNodeContents(reference);
+    selection.removeAllRanges();
+    selection.addRange(range);
+    status.textContent = 'Reference selected. Copy it using your browser or keyboard.';
+  }
+};

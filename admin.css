@@ -50,8 +50,6 @@
 .admin-app .metric:hover { border-color: #75a38c; }
 .admin-app .metric-head { justify-content: flex-start; }
 .admin-app .metric-head i { order: -1; width: 27px; height: 27px; color: #225e49; background: #e9f2eb; }
-.admin-app .metric:nth-child(2) i { background: #edf3fa; color: #346080; }
-.admin-app .metric:nth-child(3) i { background: #fbf0dd; color: #87551d; }
 .admin-app .metric strong { color: #245a47; }
 .admin-app .panel { border-radius: 12px; }
 .admin-app .activity canvas { height: 160px; }
@@ -85,3 +83,23 @@
 .admin-inec-signin { width: 220px; max-width: 100%; margin-bottom: 20px; }
 .admin-inec-sidebar { width: 184px; max-width: calc(100% - 14px); margin: auto 7px 14px; }
 .admin-app .sidebar-footer { margin-top: 0; }
+
+.admin-app .admin-reference {
+  display: block;
+  color: #265c49;
+  font-size: .84rem;
+  font-weight: 750;
+  letter-spacing: .025em;
+  margin-top: 3px;
+  overflow-wrap: anywhere;
+}
+.admin-app #detail-status { margin-top: 6px; }
+
+.admin-app .status-new { --status-ink: #9a2829; --status-bg: #fce8e8; }
+.admin-app .status-progress { --status-ink: #86410c; --status-bg: #ffedd9; }
+.admin-app .status-resolved { --status-ink: #19613c; --status-bg: #e1f4e8; }
+.admin-app .tag, .admin-app .metric-head i {
+  color: var(--status-ink, #245a47);
+  background: var(--status-bg, #e9f2eb);
+}
+.admin-app .metric strong { color: var(--status-ink, #245a47); }

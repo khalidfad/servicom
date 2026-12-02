@@ -61,9 +61,11 @@
     if (priority === 'urgent') {
       notice.textContent = 'If anyone is in immediate danger, seek help from local emergency services or nearby security personnel. Do not wait for a chat reply.';
     }
+    const newConversation = !reference;
     thread = await chat.handoff({ reference, priority, messages });
     reference = thread.reference;
     remember(reference);
+    if (newConversation) window.eFeedbackReferences.remember(reference, 'Chat');
     const queued = chat.local
       ? 'Agent request saved. Chat is available in the admin tab of this browser.'
       : 'Your request is in the agent queue.';
@@ -103,7 +105,10 @@
       messages = id ? [] : faqDraft;
     }
     notice.textContent = '';
-    if (!dialog.open) dialog.showModal();
+    if (!dialog.open) {
+      dialog.showModal();
+      dismissTip();
+    }
     render();
     if (reference) run(async () => {
       thread = await chat.read(reference, 'voter');
@@ -133,7 +138,27 @@
     messages = faqDraft;
     open();
   }
-  get('open-chat').onclick = openFaq;
+  const nudge = get('chat-nudge');
+  const nudgeKey = 'efeedback-chat-tip-dismissed';
+  let dismissed = false;
+  try { dismissed = sessionStorage.getItem(nudgeKey) === '1'; } catch { /* The tip can still be dismissed. */ }
+  if (!dismissed) nudge.hidden = false;
+
+  function dismissTip() {
+    if (nudge.contains(document.activeElement)) get('open-chat').focus();
+    nudge.hidden = true;
+    try { sessionStorage.setItem(nudgeKey, '1'); } catch { /* Dismissed on this page. */ }
+  }
+
+  function launchFaq() {
+    dismissTip();
+    openFaq();
+  }
+
+  dialog.addEventListener('close', dismissTip);
+  get('open-chat').onclick = launchFaq;
+  get('chat-nudge-action').onclick = launchFaq;
+  get('chat-nudge-dismiss').onclick = dismissTip;
   get('show-faq').onclick = openFaq;
   get('resume-agent').onclick = () => { if (recent) open(recent); };
   get('tracking-chat').onclick = (event) => {
@@ -169,7 +194,10 @@
     reference = entry.reference;
     thread = null;
     messages = [];
-    if (!dialog.open) dialog.showModal();
+    if (!dialog.open) {
+      dialog.showModal();
+      dismissTip();
+    }
     notice.textContent = '';
     run(async () => {
       if (urgent) {

@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="admin.css">
 <script src="config.js" defer></script>
+<script src="references.js" defer></script>
 <script src="faq.js" defer></script>
 <script src="conversation.js" defer></script>
 <script src="admin-login.js" defer></script>
@@ -56,7 +57,7 @@
     </div>
     <section class="panel inbox" id="inbox" aria-labelledby="inbox-title">
       <div class="panel-head"><div><h2 id="inbox-title">Recent feedback</h2><p id="inbox-description">Latest submissions from the voter portal.</p></div><button class="button" id="refresh">↻ Refresh</button></div>
-      <div class="filters"><label class="search"><span aria-hidden="true">⌕</span><input type="search" id="search" aria-label="Search entries" placeholder="Search entries…"></label><select id="status" aria-label="Filter by status"><option value="">All statuses</option><option>New</option><option>In progress</option><option>Resolved</option></select><select id="request-type" aria-label="Filter by request type"><option value="">All request types</option><option>Complaint</option><option>Enquiry</option><option>Feedback</option></select><select id="category" aria-label="Filter by category"><option value="">All categories</option></select></div>
+      <div class="filters"><label class="search"><span aria-hidden="true">⌕</span><input type="search" id="search" aria-label="Search entries" placeholder="Search by subject or reference…"></label><select id="status" aria-label="Filter by status"><option value="">All statuses</option><option>New</option><option>In progress</option><option>Resolved</option></select><select id="request-type" aria-label="Filter by request type"><option value="">All request types</option><option>Complaint</option><option>Enquiry</option><option>Feedback</option></select><select id="category" aria-label="Filter by category"><option value="">All categories</option></select></div>
       <div class="table-scroll"><table><thead><tr><th scope="col">Report</th><th scope="col">Topic</th><th scope="col">Submitted</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Details</span></th></tr></thead><tbody id="rows"></tbody></table></div>
       <div class="paging"><span id="results" aria-live="polite"></span><div><button class="button" id="previous">Previous</button> <button class="button" id="next">Next</button></div></div>
     </section>
@@ -64,7 +65,7 @@
 </main>
 </div>
 <dialog id="detail" aria-labelledby="detail-title">
-  <div class="drawer-head"><p class="eyebrow" id="detail-id"></p><button id="close" class="icon" aria-label="Close entry">×</button></div>
+  <div class="drawer-head"><div><p class="admin-reference" id="detail-id"></p><div id="detail-status"></div></div><button id="close" class="icon" aria-label="Close entry">×</button></div>
   <h2 id="detail-title"></h2><p class="muted" id="detail-meta"></p>
   <dl id="detail-fields"></dl>
   <section id="agent-chat" hidden aria-labelledby="agent-chat-title">

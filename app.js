@@ -88,15 +88,25 @@ function categoryCounts() {
   return [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
 }
 
+function statusTone(status) {
+  return { New: 'status-new', 'In progress': 'status-progress', Resolved: 'status-resolved' }[status] || '';
+}
+
+function statusBadge(status) {
+  return element('span', status, 'tag ' + statusTone(status));
+}
+
 function filteredEntries() {
   const query = byId('search').value.trim().toLowerCase();
+  const referenceQuery = window.eFeedbackReferences.normalize(query).toLowerCase();
   return state.entries.filter((entry) =>
     (location.hash !== '#agents' || queueRank(entry) > 0) &&
     (!byId('request-type').value || (entry.request_type || 'Feedback') === byId('request-type').value) &&
     (!byId('status').value || entry.status === byId('status').value) &&
     (!byId('category').value || entry.category === byId('category').value) &&
-    [entry.id, entry.title, entry.description, entry.reporter, entry.department, entry.region, entry.local_area, entry.polling_unit, entry.category, entry.request_type]
-      .some((item) => String(item || '').toLowerCase().includes(query))
+    (entry.id.toLowerCase().includes(referenceQuery) ||
+      [entry.title, entry.description, entry.reporter, entry.department, entry.region, entry.local_area, entry.polling_unit, entry.category, entry.request_type]
+        .some((item) => String(item || '').toLowerCase().includes(query)))
   );
 }
 
@@ -116,7 +126,7 @@ function render() {
   byId('nav-count').textContent = state.loaded ? numberFormat.format(state.entries.length) : '';
   byId('agent-count').textContent = state.loaded ? numberFormat.format(state.entries.filter((entry) => queueRank(entry) > 0).length) : '';
   byId('metrics').replaceChildren(...metrics.map(([label, icon, status, note]) => {
-    const button = element('button', null, 'metric');
+    const button = element('button', null, 'metric ' + statusTone(status));
     const head = element('span', label, 'metric-head');
     const glyph = element('i', icon);
     glyph.setAttribute('aria-hidden', 'true');
@@ -167,10 +177,9 @@ function renderTable() {
   byId('rows').replaceChildren(...visible.map((entry) => {
     const label = element('button', entry.title, 'entry-link');
     label.addEventListener('click', () => openEntry(entry));
-    const statusClass = { 'In progress': ' progress', Resolved: ' resolved' }[entry.status] || '';
     const row = element('tr');
     const subject = element('td');
-    subject.append(label, element('small', entry.id + ' · ' + (entry.request_type || 'Feedback') + ' · ' + (entry.reporter || 'Anonymous')));
+    subject.append(label, element('strong', entry.id, 'admin-reference'), element('small', (entry.request_type || 'Feedback') + ' · ' + (entry.reporter || 'Anonymous')));
     if (entry.chat_priority) subject.append(element('small', entry.chat_priority === 'urgent' ? 'Urgent · Agent requested' : 'Agent requested', 'queue-label'));
     const details = element('button', 'View', 'button');
     details.setAttribute('aria-label', 'View ' + entry.id);
@@ -178,7 +187,7 @@ function renderTable() {
     const action = element('td');
     action.append(details);
     const status = element('td');
-    status.append(element('span', entry.status, 'tag' + statusClass));
+    status.append(statusBadge(entry.status));
     row.append(subject, element('td', entry.category), element('td', dateFormat.format(new Date(entry.submitted_at))), status, action);
     return row;
   }));
@@ -258,6 +267,7 @@ function drawChart() {
 function openEntry(entry) {
   state.selected = entry;
   byId('detail-id').textContent = entry.id;
+  byId('detail-status').replaceChildren(statusBadge(entry.status));
   byId('detail-title').textContent = entry.title;
   byId('detail-meta').textContent = entry.category + ' · ' + dateFormat.format(new Date(entry.submitted_at));
   byId('detail-fields').replaceChildren(...[

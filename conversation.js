@@ -6,7 +6,6 @@ window.eFeedbackChat = (() => {
   const prefix = 'efeedback-conversation-';
   const key = (reference) => prefix + reference.toUpperCase();
   const message = (role, text, source = '') => ({ role, text, source });
-  const opaqueId = () => 'SVC-' + Array.from(crypto.getRandomValues(new Uint8Array(16)), (n) => n.toString(16).padStart(2, '0')).join('').toUpperCase();
 
   async function request(endpoint, reference, payload) {
     if (!endpoint) throw new Error('The shared conversation service has not been configured.');
@@ -36,7 +35,7 @@ window.eFeedbackChat = (() => {
     const existing = reference && readLocal(reference);
     if (existing) return saveLocal({ ...existing, priority: priority === 'urgent' ? priority : existing.priority });
     const entries = JSON.parse(localStorage.getItem(config.localStorageKey) || '[]');
-    const id = reference || opaqueId();
+    const id = reference || window.eFeedbackReferences.create('Chat');
     if (reference && !entries.some((entry) => entry.id === reference)) throw new Error('This reference is unavailable in this browser.');
     const thread = { reference: id, priority, messages };
     if (!reference) {

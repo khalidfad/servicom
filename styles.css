@@ -201,3 +201,41 @@ nav a[aria-current=page],nav a:hover,.mobile-link:hover{background:#303d7d;color
 
 .support-switch { display:flex; gap:6px; flex-wrap:wrap; margin:0 0 10px; }
 .support-switch .button[aria-pressed=true] { background:#146044; border-color:#146044; color:#fff; }
+
+.receipt-reference { color:#14553e; overflow-wrap:anywhere; font-size:1.125rem; letter-spacing:.025em; }
+#copy-reference-result:empty { display:none; }
+#recent-references { border-top:1px solid var(--line); margin-top:15px; padding-top:12px; }
+#recent-references h3 { font-size:.95rem; margin:0 0 8px; }
+#recent-reference-list { list-style:none; display:grid; gap:6px; max-height:12rem; overflow:auto; margin:0; padding:0 4px 4px; }
+#recent-reference-list button { display:grid; gap:2px; width:100%; text-align:left; overflow-wrap:anywhere; }
+#recent-reference-list small { color:var(--muted); font-weight:400; }
+
+.chat-nudge {
+  position: fixed;
+  z-index: 4;
+  right: calc(18px + env(safe-area-inset-right, 0px));
+  bottom: calc(86px + env(safe-area-inset-bottom, 0px));
+  max-width: calc(100% - 36px - env(safe-area-inset-right, 0px));
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  border: 1px solid #d3e7db;
+  border-radius: 14px;
+  background: #fff;
+  color: #193a2f;
+  box-shadow: 0 5px 18px #193b2d24;
+  animation: screen-in .25s ease-out;
+}
+.chat-nudge-action {
+  display: grid;
+  gap: 2px;
+  padding: 10px 3px 10px 13px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  text-align: left;
+  font-size: .875rem;
+}
+.chat-nudge-action:hover strong { text-decoration: underline; }
+.chat-nudge-action span { color: #496358; }
+.chat-nudge-dismiss.icon { min-width: 38px; min-height: 38px; padding: 0; border: 0; background: transparent; }
