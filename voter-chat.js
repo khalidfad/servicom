@@ -13,10 +13,15 @@
   let messages = [];
   let busy = false;
   let displayed = '';
+  let faqDraft = [];
+  let recent = '';
+  try { recent = sessionStorage.getItem(sessionKey) || ''; } catch { /* Continue without a saved agent chat. */ }
+
+  const welcome = chat.message('assistant', 'Hi, I can help with voter registration, PVCs, polling units and what to bring on election day. Type a question or pick a topic below.');
 
   const controls = [...dialog.querySelectorAll('button')].filter((button) => button.id !== 'close-chat');
   function render() {
-    const transcript = thread?.messages || messages;
+    const transcript = thread?.messages || [welcome, ...messages];
     const signature = JSON.stringify(transcript);
     if (signature !== displayed) {
       chat.render(get('chat-messages'), transcript);
@@ -28,9 +33,14 @@
       : 'Automatic answers from INEC FAQs. Ask for a human at any time.';
     get('faq-topics').hidden = Boolean(thread);
     get('request-agent').hidden = Boolean(thread);
+    get('resume-agent').hidden = !recent;
+    get('resume-agent').setAttribute('aria-pressed', String(Boolean(thread)));
+    get('show-faq').setAttribute('aria-pressed', String(!thread));
+    input.placeholder = thread ? 'Message your human agent' : 'Ask a question about voting';
   }
 
   function remember(id) {
+    recent = id;
     try { sessionStorage.setItem(sessionKey, id); } catch { /* The open conversation still works. */ }
   }
 
@@ -68,15 +78,21 @@
       return;
     }
     messages.push(chat.message('voter', text));
+    if (!reference) faqDraft = messages;
     if (faq.isUrgent(text) || faq.wantsAgent(text)) {
       render();
       await escalate(faq.isUrgent(text) ? 'urgent' : 'normal');
       return;
     }
-    const answer = quickAnswer || faq.match(text);
-    messages.push(answer
-      ? chat.message('assistant', answer.text, answer.source)
-      : chat.message('assistant', 'I couldn’t match this question to an INEC FAQ. You can try another wording or ask a human agent.'));
+    const answers = quickAnswer ? [quickAnswer] : faq.match(text, messages.slice(0, -1));
+    if (answers.length) {
+      messages.push(...answers.map((answer) => chat.message('assistant', answer.text, answer.source)));
+    } else {
+      const greeting = /^(?:hi|hello|hey|good morning|good afternoon|good evening)[!. ]*$/i.test(text);
+      messages.push(chat.message('assistant', greeting
+        ? 'Hello! You can ask me things like “Where do I vote?” or “How do I replace my PVC?”'
+        : 'I couldn’t find an INEC FAQ answer for that question. Try a suggested topic below or choose Talk to a human agent.'));
+    }
   }
 
   function open(id = '') {
@@ -84,7 +100,7 @@
     if (id !== reference) {
       reference = id;
       thread = null;
-      messages = [];
+      messages = id ? [] : faqDraft;
     }
     notice.textContent = '';
     if (!dialog.open) dialog.showModal();
@@ -92,6 +108,11 @@
     if (reference) run(async () => {
       thread = await chat.read(reference, 'voter');
       if (thread) remember(thread.reference);
+      else if (id === recent) {
+        recent = '';
+        try { sessionStorage.removeItem(sessionKey); } catch { /* Current tab still works. */ }
+        notice.textContent = 'The previous agent conversation is unavailable. You can ask the FAQ assistant here.';
+      }
     });
   }
 
@@ -105,11 +126,16 @@
     controls.push(button);
   }
 
-  get('open-chat').onclick = () => {
-    let recent = '';
-    try { recent = sessionStorage.getItem(sessionKey) || ''; } catch { /* Open a new conversation. */ }
-    open(reference || recent);
-  };
+  function openFaq() {
+    if (busy) return;
+    thread = null;
+    reference = '';
+    messages = faqDraft;
+    open();
+  }
+  get('open-chat').onclick = openFaq;
+  get('show-faq').onclick = openFaq;
+  get('resume-agent').onclick = () => { if (recent) open(recent); };
   get('tracking-chat').onclick = (event) => {
     get('tracking').close();
     open(event.currentTarget.dataset.reference);

@@ -17,8 +17,27 @@ window.eFeedbackFAQ = (() => {
   function wantsAgent(text) {
     return /\b(?:human|agent|representative|real person|speak to someone|talk to someone)\b/i.test(text);
   }
-  return { entries, isUrgent, wantsAgent, match: (text) => {
-    const matches = entries.filter((entry) => entry.pattern.test(text));
-    return matches.length === 1 ? matches[0] : null;
-  } };
+  const aliases = [
+    /\b(?:my polling (?:unit|station)|voting (?:place|location)|where to vote)\b/i,
+    /\b(?:lost my (?:pvc|card)|new copy of my (?:pvc|voter card)|reissue|misplaced my (?:pvc|voter card))\b/i,
+    /\b(?:moved house|relocated|update my polling (?:unit|station))\b/i,
+    /\b(?:get a voter(?:'s)? card|how (?:do|can) i (?:get|obtain|apply for) (?:a |my )?pvc|sign up to vote|new voter|registration centre)\b/i,
+    /\b(?:pick up my (?:pvc|card)|pvc (?:pickup|pick.up|status)|is my pvc ready)\b/i,
+    /\b(?:what (?:identification|documents|id)|need (?:my |a )?pvc to vote|do i need (?:my |a )?(?:card|pvc))\b/i,
+  ];
+
+  function match(text, previous = []) {
+    const normalized = text.normalize('NFKC').replace(/[‘’]/g, "'").replace(/\s+/g, ' ').trim();
+    const exact = entries.filter((entry) => entry.pattern.test(normalized));
+    if (exact.length) return exact;
+    const inferred = entries.filter((_, index) => aliases[index].test(normalized));
+    if (inferred.length === 1) return inferred;
+    if (/^(?:where|how|what next|what do i do next)[?.! ]*$/i.test(normalized)) {
+      const lastAnswer = previous.findLast((item) => item.role === 'assistant');
+      return entries.filter((entry) => entry.text === lastAnswer?.text);
+    }
+    return [];
+  }
+
+  return { entries, isUrgent, wantsAgent, match };
 })();

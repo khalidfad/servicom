@@ -139,6 +139,10 @@
 </button>
 <dialog id="voter-chat" class="chat-dialog" aria-labelledby="chat-title">
   <div class="drawer-head"><h2 id="chat-title">Voter support</h2><button class="icon" id="close-chat" type="button" aria-label="Close support">×</button></div>
+  <div class="support-switch" aria-label="Support mode">
+    <button class="button" id="show-faq" type="button" aria-pressed="true">FAQ assistant</button>
+    <button class="button" id="resume-agent" type="button" aria-pressed="false" hidden>Agent chat</button>
+  </div>
   <p class="muted" id="chat-mode"></p>
   <div class="faq-topics" id="faq-topics" aria-label="Common questions"></div>
   <ol class="chat-messages" id="chat-messages" aria-live="polite"></ol>
