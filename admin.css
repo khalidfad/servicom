@@ -80,3 +80,8 @@
   .admin-app .top { padding-block: 10px; }
   .admin-app .top-meta .avatar { display: none; }
 }
+
+.admin-inec { display: block; width: 118px; height: auto; }
+.admin-inec-signin { margin-bottom: 18px; }
+.admin-inec-sidebar { margin: auto 7px 12px; }
+.admin-app .sidebar-footer { margin-top: 0; }
