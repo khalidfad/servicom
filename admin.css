@@ -79,9 +79,6 @@
   .admin-app .top-meta .avatar { display: none; }
 }
 
-.admin-inec { display: block; height: auto; }
-.admin-inec-signin { width: 220px; max-width: 100%; margin-bottom: 20px; }
-.admin-inec-sidebar { width: 184px; max-width: calc(100% - 14px); margin: auto 7px 14px; }
 .admin-app .sidebar-footer { margin-top: 0; }
 
 .admin-app .admin-reference {
@@ -103,3 +100,16 @@
   background: var(--status-bg, #e9f2eb);
 }
 .admin-app .metric strong { color: var(--status-ink, #245a47); }
+
+.admin-app .shell > #sidebar { overflow-y: auto; }
+.admin-partners-sidebar {
+  grid-template-columns: 1fr;
+  justify-items: start;
+  gap: 8px;
+  padding: 7px 0;
+  border: 0;
+  margin: auto 4px 8px;
+  width: calc(100% - 8px);
+}
+.admin-partners-sidebar .partner-inec { width: min(100%, 184px); }
+.admin-partners-sidebar .servicom-emblem { width: min(100%, 116px); }

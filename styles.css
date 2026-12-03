@@ -118,9 +118,6 @@ nav a[aria-current=page],nav a:hover,.mobile-link:hover{background:#303d7d;color
 .election-app .feedback-hero .eyebrow,.election-app .signin-brand .eyebrow{color:#e1f1e7}
 .election-app .feedback-hero p,.election-app .signin-brand p{color:#edf7f1}
 .election-app .wizard{background:#ffffffea;border:1px solid #e0ebe4;box-shadow:0 14px 50px #183e2910;border-radius:26px}
-.inec-lockup{align-self:flex-start;display:flex;background:#fff;border-radius:12px;padding:9px 12px;margin-bottom:16px;max-width:100%}
-.inec-lockup img,.signin-inec{display:block;width:clamp(160px,48vw,205px);max-width:100%;height:auto}
-.signin-inec{margin-bottom:15px}
 .election-app .button.primary{background:#146044;border-color:#146044}
 .election-app .button.primary:hover:not(:disabled){background:#0d4933}
 .election-app .steps i.active{background:#207759}
@@ -149,7 +146,7 @@ nav a[aria-current=page],nav a:hover,.mobile-link:hover{background:#303d7d;color
 #chat-input,#agent-message{width:100%;min-width:0;resize:vertical;border:1px solid var(--line);border-radius:9px;padding:10px 12px;font:inherit}
 #agent-chat{margin:16px 0;padding:12px;border:1px solid var(--line);border-radius:12px}
 .queue-label{color:#8d3d14;font-weight:750}
-@media(max-width:740px){.election-app .mobile-content{gap:12px}.election-app .feedback-hero{padding:20px}.election-app .portal-actions .choice-card{min-height:132px}.inec-lockup{margin-bottom:12px}}
+@media(max-width:740px){.election-app .mobile-content{gap:12px}.election-app .feedback-hero{padding:20px}.election-app .portal-actions .choice-card{min-height:132px}}
 
 .election-app .mobile-content { padding-bottom: calc(98px + env(safe-area-inset-bottom, 0px)); }
 .chat-launcher {
@@ -239,3 +236,18 @@ nav a[aria-current=page],nav a:hover,.mobile-link:hover{background:#303d7d;color
 .chat-nudge-action:hover strong { text-decoration: underline; }
 .chat-nudge-action span { color: #496358; }
 .chat-nudge-dismiss.icon { min-width: 38px; min-height: 38px; padding: 0; border: 0; background: transparent; }
+
+.partner-lockup {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  gap: clamp(7px, 2vw, 15px);
+  align-items: center;
+  width: min(100%, 330px);
+  padding: 8px 12px;
+  margin-bottom: 17px;
+  background: #fff;
+  border: 1px solid #dce8e0;
+  border-radius: 12px;
+}
+.partner-lockup img { display: block; width: 100%; height: auto; }
+.splash .servicom-emblem { display: block; width: 114px; height: auto; border-radius: 16px; }

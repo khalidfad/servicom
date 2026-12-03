@@ -21,14 +21,14 @@
 <script src="pwa.js" defer></script>
 </head>
 <body class="mobile-page election-app">
-<div class="splash" id="splash" aria-hidden="true"><span class="mark">✳</span><strong>e-Feedback</strong><span>Powered by Servicom</span></div>
+<div class="splash" id="splash" aria-hidden="true"><img class="servicom-emblem" src="servicom-logo.jpeg" alt="Servicom"><strong>e-Feedback</strong><span>Powered by Servicom</span></div>
 <header class="mobile-top">
   <a class="brand" href="mobile.html"><span class="mark" aria-hidden="true">✳</span><span>e-Feedback<small>Powered by Servicom</small></span></a>
   <div class="mobile-actions"><button class="button" id="install" type="button" hidden>Install app</button><button class="button" id="open-tracking" type="button">Track report</button><button class="button" id="account" type="button">Log in</button></div>
 </header>
 <main class="mobile-content" id="mobile-content">
   <aside class="feedback-hero" id="feedback-hero">
-    <div class="inec-lockup"><img src="inec-logo.png" alt="INEC"></div>
+    <div class="partner-lockup"><img class="partner-inec" src="inec-logo.png" alt="INEC"><img class="servicom-emblem" src="servicom-logo.jpeg" alt="Servicom"></div>
     <p class="eyebrow">ELECTION FEEDBACK</p>
     <h1>Your election experience matters.</h1>
     <p>Tell us what you saw at a polling place, from access and queues to helpful service.</p>
@@ -103,7 +103,7 @@
       <button class="button wizard-back" id="step-back" type="button" hidden>Back</button>
     </div>
     <section id="account-screen" class="screen signin-card" hidden>
-      <img class="signin-inec" src="inec-logo.png" alt="INEC"><p class="eyebrow">VOTER PORTAL</p>
+      <div class="partner-lockup"><img class="partner-inec" src="inec-logo.png" alt="INEC"><img class="servicom-emblem" src="servicom-logo.jpeg" alt="Servicom"></div><p class="eyebrow">VOTER PORTAL</p>
       <h2 id="account-title" tabindex="-1">Log in</h2>
       <p id="account-description" class="muted"></p>
       <form id="account-form">
