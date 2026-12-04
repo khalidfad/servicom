@@ -7,6 +7,8 @@ window.servicomConfig = {
   // Optional public endpoint for looking up a report by reference.
   trackingUrl: '',
   voterChatUrl: '',
+  // Optional model-backed endpoint for routing unmatched questions to approved FAQ topics.
+  assistantUrl: '',
   adminChatUrl: '',
   readUpdate(update) {
     if (typeof update === 'string') return { status: update };

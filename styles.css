@@ -251,3 +251,38 @@ nav a[aria-current=page],nav a:hover,.mobile-link:hover{background:#303d7d;color
 }
 .partner-lockup img { display: block; width: 100%; height: auto; }
 .splash .servicom-emblem { display: block; width: 114px; height: auto; border-radius: 16px; }
+
+/* Floating voter support widget */
+#voter-chat[open] {
+  inset: auto 18px 18px auto;
+  width: min(430px, calc(100vw - 36px));
+  height: min(610px, calc(100dvh - 36px));
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #dbe8df;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 14px 48px #173e3760;
+}
+#voter-chat::backdrop { background: #172f3524; }
+.support-header { display:flex; align-items:center; gap:10px; padding:12px 14px; background:#146044; color:#fff; }
+.support-header > span { display:grid; place-items:center; flex:none; width:34px; height:34px; border-radius:50%; background:#d9f2e6; color:#146044; }
+.support-header > div { min-width:0; flex:1; }
+#voter-chat #chat-title { font-size:1.06rem; }
+#voter-chat #chat-mode { font-size:.8rem; margin-top:3px; overflow-wrap:anywhere; }
+#voter-chat .support-switch { padding:8px 12px; margin:0; border-bottom:1px solid var(--line); }
+.support-scroll { flex:1; min-height:0; overflow:auto; padding:0 13px 12px; background:#f5f9f6; }
+#voter-chat .chat-messages { max-height:none; overflow:visible; margin:12px 0; }
+#voter-chat .chat-messages li { font-size:.9rem; border:1px solid #dcebe1; background:#fff; }
+#voter-chat .chat-messages li[data-role=voter] { background:#e5efff; border-color:#d9e6fc; }
+#voter-chat .faq-topics { margin:6px 0; }
+#voter-chat #voter-chat-form { margin:0; padding:9px 11px; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; align-items:center; }
+#voter-chat #chat-input { min-height:44px; max-height:120px; resize:vertical; }
+#voter-chat .chat-actions { padding:0 11px 9px; margin:0; }
+#voter-chat .chat-actions .button { min-height:34px; font-size:.8rem; }
+#voter-chat #chat-notice { margin:6px 11px; max-height:90px; overflow:auto; }
+@media(max-width:540px) {
+  #voter-chat[open] { inset:auto 8px max(8px,env(safe-area-inset-bottom)) auto; width:calc(100vw - 16px); height:min(620px,calc(100dvh - 16px)); }
+}

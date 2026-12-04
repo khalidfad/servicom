@@ -13,6 +13,7 @@
   let messages = [];
   let busy = false;
   let displayed = '';
+  let awaitingAnswer = false;
   let faqDraft = [];
   let recent = '';
   try { recent = sessionStorage.getItem(sessionKey) || ''; } catch { /* Continue without a saved agent chat. */ }
@@ -22,16 +23,19 @@
   const controls = [...dialog.querySelectorAll('button')].filter((button) => button.id !== 'close-chat');
   function render() {
     const transcript = thread?.messages || [welcome, ...messages];
+    if (awaitingAnswer) transcript.push(chat.message('assistant', 'Looking for an answer…'));
     const signature = JSON.stringify(transcript);
     if (signature !== displayed) {
       chat.render(get('chat-messages'), transcript);
       displayed = signature;
+      const scroll = get('support-scroll');
+      if (messages.length || thread || awaitingAnswer) scroll.scrollTop = scroll.scrollHeight;
     }
     const hasAgent = thread?.messages.some((item) => item.role === 'agent');
     get('chat-mode').textContent = thread
       ? (hasAgent ? 'Conversation with Servicom' : 'Waiting for an agent') + ' · ' + thread.reference
       : 'Automatic answers from INEC FAQs. Ask for a human at any time.';
-    get('faq-topics').hidden = Boolean(thread);
+    get('faq-topics').hidden = Boolean(thread) || messages.length > 0;
     get('request-agent').hidden = Boolean(thread);
     get('resume-agent').hidden = !recent;
     get('resume-agent').setAttribute('aria-pressed', String(Boolean(thread)));
@@ -52,6 +56,7 @@
     catch (error) { notice.textContent = error.message || 'Something went wrong. Please try again.'; }
     finally {
       busy = false;
+      awaitingAnswer = false;
       controls.forEach((button) => { button.disabled = false; });
       render();
     }
@@ -86,14 +91,32 @@
       await escalate(faq.isUrgent(text) ? 'urgent' : 'normal');
       return;
     }
-    const answers = quickAnswer ? [quickAnswer] : faq.match(text, messages.slice(0, -1));
+    let answers = quickAnswer ? [quickAnswer] : faq.match(text, messages.slice(0, -1));
+    const endpoint = window.servicomConfig.assistantUrl;
+    if (!answers.length && endpoint) {
+      awaitingAnswer = true;
+      render();
+      try {
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ question: text, recentQuestions: messages.slice(0, -1).filter((item) => item.role === 'voter').slice(-3).map((item) => item.text) }),
+          signal: AbortSignal.timeout(8000),
+        });
+        if (response.ok) {
+          const { topics } = await response.json();
+          if (Array.isArray(topics)) answers = faq.entries.filter((entry) => topics.includes(entry.title)).slice(0, 3);
+        }
+      } catch { /* Continue with the local clarification. */ }
+      awaitingAnswer = false;
+    }
     if (answers.length) {
       messages.push(...answers.map((answer) => chat.message('assistant', answer.text, answer.source)));
     } else {
       const greeting = /^(?:hi|hello|hey|good morning|good afternoon|good evening)[!. ]*$/i.test(text);
       messages.push(chat.message('assistant', greeting
         ? 'Hello! You can ask me things like “Where do I vote?” or “How do I replace my PVC?”'
-        : 'I couldn’t find an INEC FAQ answer for that question. Try a suggested topic below or choose Talk to a human agent.'));
+        : faq.clarify(text)));
     }
   }
 
@@ -121,7 +144,7 @@
     });
   }
 
-  for (const entry of faq.entries) {
+  for (const entry of faq.entries.filter((_, index) => [0, 1, 3, 6].includes(index))) {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'button';
@@ -168,13 +191,22 @@
   get('close-chat').onclick = () => dialog.close();
   get('request-agent').onclick = () => run(() => escalate('normal'));
   get('request-urgent').onclick = () => run(() => escalate('urgent'));
+  input.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter' || event.shiftKey || event.isComposing) return;
+    event.preventDefault();
+    if (!busy && input.value.trim()) get('voter-chat-form').requestSubmit();
+  });
   get('voter-chat-form').onsubmit = (event) => {
     event.preventDefault();
     const text = input.value.trim();
-    if (!text) return;
+    if (!text || busy) return;
+    input.value = '';
     run(async () => {
-      await submit(text);
-      if (input.value.trim() === text) input.value = '';
+      try { await submit(text); }
+      catch (error) {
+        if (!input.value) input.value = text;
+        throw error;
+      }
     });
   };
 

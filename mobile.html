@@ -152,17 +152,18 @@
   <span class="chat-launcher-icon" aria-hidden="true"></span>
 </button>
 <dialog id="voter-chat" class="chat-dialog" aria-labelledby="chat-title">
-  <div class="drawer-head"><h2 id="chat-title">Voter support</h2><button class="icon" id="close-chat" type="button" aria-label="Close support">×</button></div>
+  <div class="support-header"><span aria-hidden="true">✳</span><div><h2 id="chat-title">e-Feedback Assistant</h2><p id="chat-mode"></p></div><button class="icon" id="close-chat" type="button" aria-label="Close support">×</button></div>
   <div class="support-switch" aria-label="Support mode">
     <button class="button" id="show-faq" type="button" aria-pressed="true">FAQ assistant</button>
     <button class="button" id="resume-agent" type="button" aria-pressed="false" hidden>Agent chat</button>
   </div>
-  <p class="muted" id="chat-mode"></p>
-  <div class="faq-topics" id="faq-topics" aria-label="Common questions"></div>
-  <ol class="chat-messages" id="chat-messages" aria-live="polite"></ol>
+  <div class="support-scroll" id="support-scroll">
+    <ol class="chat-messages" id="chat-messages" role="log" aria-label="Conversation"></ol>
+    <div class="faq-topics" id="faq-topics" aria-label="Suggested questions"></div>
+  </div>
   <p id="chat-notice" role="status"></p>
   <form id="voter-chat-form">
-    <label for="chat-input">Your message</label><textarea id="chat-input" rows="2" maxlength="2000" required placeholder="Type your question or message"></textarea>
+    <label for="chat-input" class="sr-only">Your message</label><textarea id="chat-input" rows="1" maxlength="2000" required placeholder="Type your question or message"></textarea>
     <button type="submit" class="button primary">Send message</button>
   </form>
   <div class="chat-actions"><button type="button" class="button" id="request-agent">Talk to a human agent</button><button type="button" class="button" id="request-urgent">Urgent issue</button><a href="https://www.inecnigeria.org/contact">INEC contact centre</a></div>
