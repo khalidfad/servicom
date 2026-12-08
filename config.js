@@ -11,6 +11,7 @@ window.servicomConfig = {
   assistantUrl: '',
   modelChatUrl: '',
   adminChatUrl: '',
+  staffUrl: '',
   readUpdate(update) {
     if (typeof update === 'string') return { status: update };
     return update || {};

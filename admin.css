@@ -128,3 +128,16 @@
   background: #fce9e6;
   color: #9b2b20;
 }
+
+#manage-agents { justify-content: flex-start; width: 100%; margin-top: 6px; }
+#agent-accounts input {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  padding: 8px 11px;
+  border-radius: 9px;
+  font: inherit;
+}
+#agent-account-message { color: #32594b; padding-block: 9px; }
+#agent-account-message:empty { padding: 0; }
+#agent-account-list { padding-inline-start: 20px; overflow-wrap: anywhere; }

@@ -4,21 +4,21 @@ window.eFeedbackFAQ = (() => {
   const cvr = 'https://cvr.inecnigeria.org/Public/getStarted';
   const education = 'https://inecnigeria.org/voters/education?tab=faqs';
   const entries = [
-    { title: 'Find my polling unit', pattern: /where (?:can|do|should|will) i (?:vote|cast)|(?:find|locate|check|look up).{0,35}polling (?:unit|station)/i, text: 'Use the INEC Polling Unit Locator. Select your state of registration, LGA or area council, and ward to find the listed polling units.', source: 'https://www.inecnigeria.org/polling-units' },
-    { title: 'Replace a lost or damaged PVC', pattern: /(?:lost|missing|damaged|replace|replacement).{0,25}(?:pvc|voter.{0,4}card)|(?:pvc|voter.{0,4}card).{0,25}(?:lost|damaged|replacement)/i, text: 'The INEC voter registration portal provides a replacement request for lost or damaged Permanent Voter Cards. Open the portal and choose the replacement service.', source: cvr },
-    { title: 'Transfer my registration', pattern: /\btransfer\b|(?:change|move).{0,24}(?:polling unit|registration)/i, text: 'Use the voter transfer service on the INEC registration portal to request a move to another polling unit. Check your request progress on the official portal.', source: cvr },
-    { title: 'Register to vote', pattern: /(?:how|where|can|first time|new voter).{0,30}register|register to vote|voter registration|first.time registration/i, text: 'Start at the INEC Continuous Voter Registration portal and select the new voter service. Follow the portal’s instructions for any biometric appointment and check INEC for current registration dates.', source: cvr },
-    { title: 'Check PVC collection', pattern: /collect.{0,25}(?:pvc|card)|(?:pvc|card).{0,25}collection/i, text: 'Check PVC status and collection information on the INEC Continuous Voter Registration portal. Confirm the applicable collection location and schedule with INEC.', source: 'https://cvr.inecnigeria.org/' },
-    { title: 'What to bring to vote', pattern: /what (?:do|should|must) i bring|what to bring|bring.{0,24}(?:vote|voting|pvc)/i, text: 'INEC’s voter guidance says to bring your physical Permanent Voter Card to your assigned polling unit. Consult the official voter guide for accreditation and election-day procedures.', source: education },
-    { title: 'Track a submission', pattern: /\b(?:track|status|update|check progress)\b.{0,45}\b(?:report|enquir(?:y|ies)|complaint|submission|reference)\b|\b(?:report|enquiry|complaint|submission)\b.{0,30}\b(?:progress|status|reply)\b/i, text: 'Open Track report in e-Feedback and enter your reference. You’ll see the status and any reply from Servicom.' },
-    { title: 'Find a forgotten reference', pattern: /\b(?:forgot|lost|find|recover|retrieve|remember)\b.{0,45}\b(?:reference|(?:enquiry|report|complaint|tracking) (?:id|number|code))\b/i, text: 'Open Track report and look under Recent references on this browser. If you used a different device or cleared your browser data, look for a saved copy or ask an agent for help.' },
+    { title: 'Find my polling unit', pattern: /where (?:can|do|should|will) i (?:vote|cast)|(?:find|locate|check|look up).{0,35}polling (?:unit|station)/i, text: 'You can look up your polling unit using the INEC link below. Choose the state where you registered, then your local government area and ward.', source: 'https://www.inecnigeria.org/polling-units' },
+    { title: 'Replace a lost or damaged PVC', pattern: /(?:lost|missing|damaged|replace|replacement).{0,25}(?:pvc|voter.{0,4}card)|(?:pvc|voter.{0,4}card).{0,25}(?:lost|damaged|replacement)/i, text: 'If your PVC is lost or damaged, you can request a replacement. Open the INEC link below and choose the PVC replacement option.', source: cvr },
+    { title: 'Transfer my registration', pattern: /\btransfer\b|(?:change|move).{0,24}(?:polling unit|registration)/i, text: 'If you’ve moved, you can ask INEC to transfer your registration to another polling unit. Open the link below and choose the voter transfer option.', source: cvr },
+    { title: 'Register to vote', pattern: /(?:how|where|can|first time|new voter).{0,30}register|register to vote|voter registration|first.time registration/i, text: 'Start with the new voter option on the INEC registration portal below. It’ll tell you what to do next and whether you need a biometric appointment.', source: cvr },
+    { title: 'Check PVC collection', pattern: /collect.{0,25}(?:pvc|card)|(?:pvc|card).{0,25}collection/i, text: 'You can check whether your PVC is ready and where to pick it up on the INEC portal below. Check the collection hours before you go.', source: 'https://cvr.inecnigeria.org/' },
+    { title: 'What to bring to vote', pattern: /what (?:do|should|must) i bring|what to bring|bring.{0,24}(?:vote|voting|pvc)/i, text: 'Bring your physical Permanent Voter Card (PVC) to your assigned polling unit. The INEC guide below explains what happens when you arrive.', source: education },
+    { title: 'Track a submission', pattern: /\b(?:track|status|update|check progress)\b.{0,45}\b(?:report|enquir(?:y|ies)|complaint|submission|reference)\b|\b(?:report|enquiry|complaint|submission)\b.{0,30}\b(?:progress|status|reply)\b/i, text: 'Tap Track at the bottom of e-Feedback, then enter the reference from your receipt. You’ll see your report’s status and any reply from Servicom.' },
+    { title: 'Find a forgotten reference', pattern: /\b(?:forgot|lost|find|recover|retrieve|remember)\b.{0,45}\b(?:reference|(?:enquiry|report|complaint|tracking) (?:id|number|code))\b/i, text: 'If you submitted on this browser, tap Track and check Recent references. If it’s missing, try the browser you used to submit or tap Talk to a human agent.' },
     { title: 'Submit a complaint', pattern: /\b(?:make|lodge|submit|file|send)\b.{0,30}\b(?:complaint|a report)\b|\breport (?:an? )?(?:issue|problem)\b/i, text: 'On the e-Feedback home screen, select Submit a complaint, choose the topic and location, then describe what happened. Keep your reference to check the progress later.' },
   ];
   function isUrgent(text) {
     return /\b(?:urgent|emergency|immediate danger|intimidat\w*|threat\w*|attack\w*|violence|violent|gun\w*|shoot\w*|weapon\w*|injur\w*|assault\w*|kidnap\w*|brib\w*|ballot snatch\w*)\b/i.test(text);
   }
   function wantsAgent(text) {
-    return /\b(?:human|agent|representative|real person|speak to someone|talk to someone)\b/i.test(text);
+    return /\b(?:talk|speak|connect|transfer|hand (?:me )?over|get me)\b.{0,40}\b(?:human|agent|representative|(?:real )?person|someone)\b|\b(?:want|need|request)\b.{0,24}\b(?:human|(?:support )?agent|representative|real person)\b|^(?:human(?: agent)?|(?:support )?agent|representative)[\s.!?]*$/i.test(text);
   }
   const aliases = [
     /\b(?:my polling (?:unit|station)|voting (?:place|location)|where to vote)\b/i,
@@ -32,7 +32,7 @@ window.eFeedbackFAQ = (() => {
   function clarify(text) {
     if (/\b(?:pvc|voter.{0,4}card)\b/i.test(text)) return 'Are you applying for a PVC for the first time, checking collection, or replacing a lost or damaged card?';
     if (/\b(?:polling|accreditation|voting)\b/i.test(text)) return 'Are you trying to find your polling unit, transfer your registration, or check what to bring to vote?';
-    return 'Could you say a little more about what you need? I can help with registration, PVCs, polling units, and tracking an e-Feedback report.';
+    return 'I’m not sure I’ve understood. Are you asking about voting, or about a report you sent through e-Feedback?';
   }
 
   function match(text, previous = []) {
@@ -49,12 +49,29 @@ window.eFeedbackFAQ = (() => {
       if (/^(?:replace(?:ment)?|lost|damaged)[?.! ]*$/i.test(normalized)) return [entries[1]];
       if (/^(?:first time|register|registration|apply)[?.! ]*$/i.test(normalized)) return [entries[3]];
     }
-    if (/^(?:where|how|what next|what do i do next)[?.! ]*$/i.test(normalized)) {
-      const lastAnswer = [...previous].reverse().find((item) => item.role === 'assistant');
-      return entries.filter((entry) => entry.text === lastAnswer?.text);
-    }
     return [];
   }
 
-  return { entries, isUrgent, wantsAgent, match, clarify };
+  function conversationalReply(text, previous) {
+    const normalized = text.trim().replace(/[‘’]/g, "'");
+    const lastAnswer = [...previous].reverse().find((item) => item.role === 'assistant');
+    if (/^(?:hi|hello|hey|good morning|good afternoon|good evening)(?:[, ]+(?:there|please))?[!. ]*$/i.test(normalized)) {
+      return { text: lastAnswer ? 'Hi again! What else can I help you with?' : 'Hi! What can I help you with?' };
+    }
+    if (/^(?:thanks(?: so much)?|thank you(?: very much)?|cheers)(?:[, ]+(?:that helped|got it))?[!. ]*$/i.test(normalized)) {
+      return { text: 'You’re welcome. Anything else I can help with?' };
+    }
+    if (/^(?:what can you do|what can you help (?:me )?with|can you help me|i need help)[?.! ]*$/i.test(normalized)) {
+      return { text: 'I can help you work out where to vote, what to do about your PVC, or how to track a report. What are you trying to do?' };
+    }
+    if (/^(?:where|which link|send (?:me )?the link|can i have the link)[?.! ]*$/i.test(normalized) && lastAnswer?.source) {
+      return { text: 'Here’s the official INEC page for that.', source: lastAnswer.source };
+    }
+    if (/^(?:that didn.t help|i (?:still )?don.t understand|can you explain)[?.! ]*$/i.test(normalized)) {
+      return { text: 'Sorry that wasn’t clear. Which part should I explain? If you’d rather talk it through with someone, choose Talk to a human agent.' };
+    }
+    return null;
+  }
+
+  return { entries, isUrgent, wantsAgent, match, clarify, conversationalReply };
 })();

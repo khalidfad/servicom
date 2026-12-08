@@ -15,17 +15,23 @@
   let busy = false;
   let displayed = '';
   let awaitingAnswer = false;
+  let guidance = '';
   let faqDraft = [];
   let recent = '';
   try { recent = sessionStorage.getItem(sessionKey) || ''; } catch { /* Continue without a saved agent chat. */ }
 
-  const welcome = chat.message('assistant', 'Hi, I can help with voter registration, PVCs, polling units and what to bring on election day. Type a question or pick a topic below.');
+  const welcome = chat.message('assistant', 'Hi, I’m the e-Feedback assistant. What can I help you with?');
 
   const controls = [...dialog.querySelectorAll('button')].filter((button) => button.id !== 'close-chat');
   function render() {
     const transcript = thread ? [...thread.messages] : [welcome, ...messages];
     if (awaitingAnswer) transcript.push(chat.message('assistant', 'Looking for an answer…'));
-    const signature = JSON.stringify(transcript);
+    const showSuggestion = !thread && !awaitingAnswer && Boolean(guidance);
+    get('agent-suggestion').hidden = !showSuggestion;
+    get('agent-suggestion-text').textContent = guidance === 'recommend'
+      ? 'A human agent can help you with the next step.'
+      : 'Still need a hand? You can talk to an agent.';
+    const signature = JSON.stringify([transcript, showSuggestion, guidance]);
     if (signature !== displayed) {
       chat.render(get('chat-messages'), transcript);
       displayed = signature;
@@ -39,7 +45,7 @@
         ? 'AI voter support. Please leave personal details out of your message.'
         : 'Automatic answers from INEC FAQs. Ask for a human at any time.';
     get('faq-topics').hidden = Boolean(thread) || messages.length > 0;
-    get('request-agent').hidden = Boolean(thread);
+    get('request-agent').hidden = Boolean(thread) || showSuggestion;
     get('resume-agent').hidden = !recent;
     get('resume-agent').setAttribute('aria-pressed', String(Boolean(thread)));
     get('show-faq').setAttribute('aria-pressed', String(!thread));
@@ -83,6 +89,7 @@
   async function submit(text, quickAnswer) {
     if (!text) return;
     notice.textContent = '';
+    guidance = '';
     if (thread) {
       thread = await chat.send(reference, 'voter', text);
       return;
@@ -112,7 +119,10 @@
           await escalate(answer.handoff);
           return;
         }
-        if (answer.reply) return;
+        if (answer.reply) {
+          guidance = answer.needs_agent ? 'recommend' : 'offer';
+          return;
+        }
       } catch (error) {
         if (!awaitingAnswer) throw error;
         notice.textContent = 'AI is temporarily unavailable. I’ll check the voter guide.';
@@ -120,7 +130,13 @@
         awaitingAnswer = false;
       }
     }
-    let answers = quickAnswer ? [quickAnswer] : faq.match(text, messages.slice(0, -1));
+    const history = messages.slice(0, -1);
+    const conversational = !quickAnswer && faq.conversationalReply(text, history);
+    if (conversational) {
+      messages.push(chat.message('assistant', conversational.text, conversational.source));
+      return;
+    }
+    let answers = quickAnswer ? [quickAnswer] : faq.match(text, history);
     const endpoint = window.servicomConfig.assistantUrl;
     if (!answers.length && endpoint) {
       awaitingAnswer = true;
@@ -141,11 +157,10 @@
     }
     if (answers.length) {
       messages.push(...answers.map((answer) => chat.message('assistant', answer.text, answer.source)));
+      guidance = 'offer';
     } else {
-      const greeting = /^(?:hi|hello|hey|good morning|good afternoon|good evening)[!. ]*$/i.test(text);
-      messages.push(chat.message('assistant', greeting
-        ? 'Hello! You can ask me things like “Where do I vote?” or “How do I replace my PVC?”'
-        : faq.clarify(text)));
+      messages.push(chat.message('assistant', faq.clarify(text)));
+      guidance = 'recommend';
     }
   }
 
@@ -155,6 +170,7 @@
       reference = id;
       thread = null;
       messages = id ? [] : faqDraft;
+      guidance = '';
     }
     notice.textContent = '';
     if (!dialog.open) {
@@ -222,7 +238,7 @@
     open(event.currentTarget.dataset.reference);
   };
   get('close-chat').onclick = () => dialog.close();
-  get('request-agent').onclick = () => run(() => escalate('normal'));
+  get('request-agent').onclick = get('agent-suggestion-button').onclick = () => run(() => escalate('normal'));
   get('home-agent').onclick = () => {
     if (busy) return;
     launchFaq();
@@ -275,6 +291,7 @@
     reference = entry.reference;
     thread = null;
     messages = [];
+    guidance = '';
     if (!dialog.open) {
       dialog.showModal();
       get('nav-support').setAttribute('aria-expanded', 'true');

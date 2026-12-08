@@ -8,10 +8,20 @@ const password = document.getElementById('admin-password');
 const loginError = document.getElementById('admin-login-error');
 const logout = document.getElementById('admin-logout');
 const sessionKey = 'servicom-local-admin-session';
-const isLocal = !window.servicomConfig.entriesUrl;
+const staffUrl = window.servicomConfig.staffUrl;
+const isLocal = !staffUrl && !window.servicomConfig.entriesUrl;
+const localAgentsKey = 'efeedback-local-agents';
+const localAdmin = { username: 'admin', role: 'admin' };
 let dashboardLoaded = false;
 
-function openWorkspace() {
+function openWorkspace(staff = null) {
+  workspace.dataset.staffRole = staff?.role || '';
+  if (staff?.role === 'agent') location.hash = 'agents';
+  if (staff) {
+    document.getElementById('staff-name').textContent = staff.username;
+    document.getElementById('staff-role').textContent = staff.role === 'admin' ? 'Administrator' : 'Support agent';
+    document.getElementById('manage-agents').hidden = staff.role !== 'admin';
+  }
   adminSignin.hidden = true;
   workspace.hidden = false;
   if (!dashboardLoaded) {
@@ -38,24 +48,158 @@ document.getElementById('fill-admin-login').onclick = () => {
   login.querySelector('[type=submit]').focus();
 };
 
-login.addEventListener('submit', (event) => {
+function localAgents() {
+  return JSON.parse(localStorage.getItem(localAgentsKey) || '[]');
+}
+
+async function localPasswordHash(secret, salt) {
+  if (!crypto.subtle) throw new Error('Open e-Feedback on localhost or HTTPS to use local agent accounts.');
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: new Uint8Array(salt), iterations: 600000, hash: 'SHA-256' }, key, 256);
+  return Array.from(new Uint8Array(bits), (byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
+async function localSignIn(name, secret) {
+  const user = name.trim().toLowerCase();
+  if (user === 'admin' && secret === 'Admin2026!') return localAdmin;
+  const agent = localAgents().find((account) => account.username === user);
+  if (!agent || await localPasswordHash(secret, agent.salt) !== agent.verifier) {
+    throw new Error('The username or password is incorrect.');
+  }
+  return { username: agent.username, role: 'agent' };
+}
+
+async function createLocalAgent(data) {
+  if (!isLocal || workspace.dataset.staffRole !== 'admin') throw new Error('Only admins can create agent accounts.');
+  const username = data.username.trim().toLowerCase();
+  const name = data.name.trim();
+  if (!/^[a-z0-9][a-z0-9._-]{2,39}$/.test(username) || username === 'admin' ||
+      !name || data.password.length < 12 || data.password.length > 128) {
+    throw new Error('Enter a name, a valid username, and a password of at least 12 characters.');
+  }
+  const salt = [...crypto.getRandomValues(new Uint8Array(16))];
+  const verifier = await localPasswordHash(data.password, salt);
+  const existing = localAgents();
+  if (existing.some((agent) => agent.username === username)) throw new Error('That username is already in use.');
+  localStorage.setItem(localAgentsKey, JSON.stringify([...existing, { username, name, salt, verifier }]));
+  return { username, name };
+}
+
+async function staffRequest(path, method = 'GET', data) {
+  const response = await fetch(staffUrl + path, {
+    method, cache: 'no-store',
+    ...(data && { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }),
+  });
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error || 'The staff service is unavailable.');
+  return result;
+}
+
+login.addEventListener('submit', async (event) => {
   event.preventDefault();
-  if (username.value.trim().toLowerCase() !== 'admin' || password.value !== 'Admin2026!') {
-    loginError.textContent = 'The username or password is incorrect.';
+  if (staffUrl) {
+    const button = login.querySelector('[type=submit]');
+    button.disabled = true;
+    loginError.textContent = '';
+    try {
+      const { staff } = await staffRequest('/session', 'POST', { username: username.value, password: password.value });
+      if (staff.role === 'agent') location.hash = 'agents';
+      login.reset();
+      openWorkspace(staff);
+    } catch (error) {
+      loginError.textContent = error.message;
+    } finally { button.disabled = false; }
     return;
   }
-  try { sessionStorage.setItem(sessionKey, '1'); } catch { /* The current page still works. */ }
-  login.reset();
-  openWorkspace();
+  const button = login.querySelector('[type=submit]');
+  button.disabled = true;
+  loginError.textContent = '';
+  try {
+    const staff = await localSignIn(username.value, password.value);
+    try { sessionStorage.setItem(sessionKey, JSON.stringify(staff)); } catch { /* Current page still works. */ }
+    login.reset();
+    openWorkspace(staff);
+  } catch (error) {
+    loginError.textContent = error.message;
+  } finally { button.disabled = false; }
 });
 
-logout.onclick = () => {
+logout.onclick = async () => {
+  if (staffUrl) {
+    logout.disabled = true;
+    try {
+      await staffRequest('/session', 'DELETE');
+      location.reload();
+    } catch {
+      document.getElementById('connection').textContent = 'Could not log out. Try again.';
+      logout.disabled = false;
+    }
+    return;
+  }
   try { sessionStorage.removeItem(sessionKey); } catch { /* The current page still works. */ }
-  showSignin();
+  location.reload();
 };
 
-let hasSession = false;
-try { hasSession = sessionStorage.getItem(sessionKey) === '1'; } catch { /* Ask for local sign-in. */ }
-logout.hidden = !isLocal;
-if (!isLocal || hasSession) openWorkspace();
-else showSignin();
+const agentDialog = document.getElementById('agent-accounts');
+const agentMessage = document.getElementById('agent-account-message');
+const agentList = document.getElementById('agent-account-list');
+const agentForm = document.getElementById('create-agent-form');
+
+async function showAgents() {
+  const agents = isLocal ? localAgents() : (await staffRequest('/agents')).agents;
+  const list = agents.length ? agents.map(({ name, username }) => name + ' · ' + username) : ['No agent accounts yet.'];
+  agentList.replaceChildren(...list.map((text) => {
+    const item = document.createElement('li');
+    item.textContent = text;
+    return item;
+  }));
+}
+
+document.getElementById('manage-agents').onclick = async () => {
+  agentMessage.textContent = 'Loading accounts…';
+  agentDialog.showModal();
+  try { await showAgents(); agentMessage.textContent = ''; }
+  catch (error) { agentMessage.textContent = error.message; }
+};
+document.getElementById('close-agent-accounts').onclick = () => agentDialog.close();
+agentDialog.addEventListener('close', () => agentForm.reset());
+agentForm.onsubmit = async (event) => {
+  event.preventDefault();
+  const button = agentForm.querySelector('[type=submit]');
+  button.disabled = true;
+  agentMessage.textContent = '';
+  try {
+    const details = {
+      name: document.getElementById('new-agent-name').value,
+      username: document.getElementById('new-agent-username').value,
+      password: document.getElementById('new-agent-password').value,
+    };
+    const account = isLocal ? await createLocalAgent(details) : await staffRequest('/agents', 'POST', details);
+    agentForm.reset();
+    agentMessage.textContent = 'Agent account created for ' + account.username + '.';
+    try { await showAgents(); } catch { /* Reopen the dialog to refresh the list. */ }
+  } catch (error) { agentMessage.textContent = error.message; }
+  finally { button.disabled = false; }
+};
+
+if (staffUrl) {
+  document.getElementById('staff-sample').hidden = true;
+  document.getElementById('staff-login-hint').textContent = 'Sign in with your administrator or agent account.';
+  staffRequest('/session').then(({ staff }) => {
+    if (staff) openWorkspace(staff);
+    else showSignin();
+  }).catch(() => {
+    showSignin();
+    loginError.textContent = 'The staff sign-in service is unavailable.';
+  });
+} else {
+  let staff = null;
+  try {
+    const saved = sessionStorage.getItem(sessionKey);
+    staff = saved === '1' ? localAdmin : JSON.parse(saved);
+  } catch { /* Ask for local sign-in. */ }
+  document.getElementById('local-agent-note').hidden = !isLocal;
+  logout.hidden = !isLocal;
+  if (!isLocal || staff) openWorkspace(isLocal ? staff : null);
+  else showSignin();
+}

@@ -65,7 +65,8 @@ async function load(announce = false) {
     const body = entriesUrl ? await api() : { entries: localEntries() };
     if (!Array.isArray(body.entries)) throw new Error('The entry service returned an invalid response.');
     state.mode = entriesUrl ? 'live' : 'local';
-    state.entries = body.entries;
+    const agentView = state.mode === 'local' && byId('admin-workspace').dataset.staffRole === 'agent';
+    state.entries = agentView ? body.entries.filter((entry) => entry.chat_priority) : body.entries;
     state.loaded = true;
     byId('connection').dataset.mode = state.mode;
     byId('connection').textContent = state.mode === 'local' ? 'Local storage' : 'Live feed';

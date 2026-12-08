@@ -288,3 +288,13 @@
 #voter-chat #close-chat:hover { background: #e4f3eb; color: #093b2a; }
 #voter-chat #close-chat:focus-visible { outline-color: #fff; outline-offset: 3px; }
 #voter-chat #close-chat .ui-icon { width: 22px; height: 22px; }
+
+.agent-suggestion {
+  margin: 10px 0 2px;
+  padding: 12px;
+  border-radius: 12px;
+  background: #e9f4ee;
+  color: #21483d;
+  font-size: .875rem;
+}
+.agent-suggestion .button { margin-top: 7px; }
