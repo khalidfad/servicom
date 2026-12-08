@@ -1,15 +1,17 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-NG">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#146044">
+<meta name="theme-color" content="#007345">
 <title>e-Feedback · Powered by Servicom</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="voter.css">
 <script src="config.js" defer></script>
+<script src="icons.js" defer></script>
 <script src="references.js" defer></script>
 <script src="locations.js" defer></script>
 <script src="mobile.js" defer></script>
@@ -22,16 +24,17 @@
 </head>
 <body class="mobile-page election-app">
 <div class="splash" id="splash" aria-hidden="true"><img class="servicom-emblem" src="servicom-logo.jpeg" alt="Servicom"><strong>e-Feedback</strong><span>Powered by Servicom</span></div>
+<a class="skip-link" href="#mobile-content">Skip to main content</a>
 <header class="mobile-top">
   <a class="brand" href="mobile.html"><span class="mark" aria-hidden="true">✳</span><span>e-Feedback<small>Powered by Servicom</small></span></a>
-  <div class="mobile-actions"><button class="button" id="install" type="button" hidden>Install app</button><button class="button" id="open-tracking" type="button">Track report</button><button class="button" id="account" type="button">Log in</button></div>
+  <div class="mobile-actions"><button class="button with-icon" id="install" type="button" hidden><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#download"></use></svg><span>Install app</span></button><button class="button with-icon" id="account" type="button"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#login"></use></svg><span>Log in</span></button></div>
 </header>
-<main class="mobile-content" id="mobile-content">
+<main class="mobile-content" id="mobile-content" tabindex="-1">
   <aside class="feedback-hero" id="feedback-hero">
     <div class="partner-lockup"><img class="partner-inec" src="inec-logo.png" alt="INEC"><img class="servicom-emblem" src="servicom-logo.jpeg" alt="Servicom"></div>
     <p class="eyebrow">ELECTION FEEDBACK</p>
-    <h1>Your election experience matters.</h1>
-    <p>Tell us what you saw at a polling place, from access and queues to helpful service.</p>
+    <h1>Tell us about your election experience</h1>
+    <p>Ask a question, report an issue, or share feedback about an electoral service.</p>
     <div class="privacy-note"><h2>Before you submit</h2><p>Leave out voter ID numbers, ballot choices and other people’s personal details.</p></div>
   </aside>
   <aside class="signin-brand voter-signin-brand" id="voter-signin-brand" hidden>
@@ -41,9 +44,28 @@
     <div id="progress" aria-label="Report progress"><div class="steps" aria-hidden="true"><i></i><i></i><i></i><i></i></div><p class="eyebrow" id="step-label"></p></div>
     <div id="report-flow">
       <section class="screen" data-step="-1">
-        <h2 tabindex="-1">How can we help?</h2>
-        <p class="muted">Choose what you’d like to do.</p>
-        <div class="choice-grid report-choices portal-actions" id="portal-actions"></div>
+        <section id="portal-overview">
+          <h2 tabindex="-1">Overview</h2>
+          <div class="voter-welcome">
+            <div><p class="eyebrow">VOTER SERVICES</p><h3>How can we help?</h3><p>Send feedback about electoral services and follow its progress here.</p></div>
+            <button class="button primary with-icon" id="start-feedback" type="button"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#plus"></use></svg><span>Start a submission</span></button>
+          </div>
+          <section class="home-panel home-support" aria-labelledby="home-support-title">
+            <div class="home-panel-heading"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#agent"></use></svg><h3 id="home-support-title">Need personal help?</h3></div>
+            <button class="button quiet with-icon" id="home-agent" type="button" aria-haspopup="dialog" aria-controls="voter-chat">Talk to a human agent</button>
+          </section>
+          <section class="home-panel" aria-labelledby="home-recent-title">
+            <div class="home-panel-heading"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#clock"></use></svg><h3 id="home-recent-title">Recent activity</h3></div>
+            <p id="home-recent-empty" class="muted">References from this browser will appear after you submit.</p>
+            <ul id="home-recent"></ul>
+            <button class="button quiet with-icon" id="home-track" type="button"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#search"></use></svg><span>Track a reference</span></button>
+          </section>
+        </section>
+        <section id="portal-services" hidden>
+          <h2 tabindex="-1">What would you like to do?</h2>
+          <p class="muted">Choose a service to get started.</p>
+          <div class="choice-grid report-choices portal-actions" id="portal-actions"></div>
+        </section>
       </section>
       <section class="screen" data-step="0" hidden>
         <h2 tabindex="-1">Choose a topic</h2>
@@ -87,20 +109,20 @@
         </div><div class="rating-labels" aria-hidden="true"><span>Very poor</span><span>Excellent</span></div>
       </fieldset>
 
-          <button class="button primary" type="submit">Submit report</button>
+          <button class="button with-icon primary" type="submit"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#send"></use></svg><span>Submit report</span></button>
           <p id="submission-error" role="alert"></p>
         </form>
       </section>
       <section id="receipt" hidden tabindex="-1">
-        <span class="receipt-mark" aria-hidden="true">✓</span>
+        <span class="receipt-mark" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#check"></use></svg></span>
         <h2 id="receipt-title">Feedback received</h2>
         <p>Your reference</p><strong id="reference" class="receipt-reference"></strong>
-        <button id="copy-reference" class="button" type="button">Copy reference</button>
+        <button id="copy-reference" class="button with-icon" type="button"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#copy"></use></svg><span>Copy reference</span></button>
         <p id="copy-reference-result" role="status"></p>
-        <button id="track-receipt" class="button" type="button">Track this report</button>
-        <button id="again" class="button primary" type="button">Start another report</button>
+        <button id="track-receipt" class="button with-icon" type="button"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#search"></use></svg><span>Track this report</span></button>
+        <button id="again" class="button with-icon primary" type="button"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#plus"></use></svg><span>Start another report</span></button>
       </section>
-      <button class="button wizard-back" id="step-back" type="button" hidden>Back</button>
+      <button class="button with-icon wizard-back" id="step-back" type="button" hidden><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#back"></use></svg><span>Back</span></button>
     </div>
     <section id="account-screen" class="screen signin-card" hidden>
       <div class="partner-lockup"><img class="partner-inec" src="inec-logo.png" alt="INEC"><img class="servicom-emblem" src="servicom-logo.jpeg" alt="Servicom"></div><p class="eyebrow">VOTER PORTAL</p>
@@ -111,24 +133,31 @@
         <input id="profile-name" name="name" maxlength="80" required autocomplete="username">
         <label for="profile-password">Passphrase</label>
         <input id="profile-password" name="password" type="password" minlength="8" maxlength="128" required aria-describedby="account-description">
-        <button class="button primary" id="account-submit" type="submit">Log in</button>
+        <button class="button with-icon primary" id="account-submit" type="submit"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#login"></use></svg><span>Log in</span></button>
         <p id="account-error" role="alert"></p>
       </form>
-      <div class="sample-login" id="voter-sample"><div><strong>Sample voter account</strong><p>Profile name <code>voter</code><br>Passphrase <code>Voter2026!</code></p></div><button class="button" id="fill-voter-login" type="button">Fill details</button></div>
+      <div class="sample-login" id="voter-sample"><div><strong>Sample voter account</strong><p>Profile name <code>voter</code><br>Passphrase <code>Voter2026!</code></p></div><button class="button with-icon" id="fill-voter-login" type="button"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#copy"></use></svg><span>Fill details</span></button></div>
       <div class="account-links">
-        <button class="button quiet" id="account-toggle" type="button">Create a profile</button>
-        <button class="button" id="account-back" type="button">Continue as guest</button>
+        <button class="button with-icon quiet" id="account-toggle" type="button"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#plus"></use></svg><span>Create a profile</span></button>
+        <button class="button with-icon" id="account-back" type="button"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#next"></use></svg><span>Continue as guest</span></button>
       </div>
     </section>
   </section>
+  <footer class="voter-footer"><span>e-Feedback · Powered by Servicom</span><a href="https://inecnigeria.org/voters/education?tab=faqs">INEC voter guidance</a></footer>
 </main>
+<nav class="voter-dock" id="voter-dock" aria-label="Voter portal" hidden>
+  <button class="dock-item" type="button" id="nav-overview" aria-current="page"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#grid"></use></svg><span>Overview</span></button>
+  <button class="dock-item" type="button" id="nav-services"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#file"></use></svg><span>Feedback</span></button>
+  <button class="dock-item" type="button" id="open-tracking" aria-label="Track report"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#search"></use></svg><span>Track</span></button>
+  <button class="dock-item" type="button" id="nav-support"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#chat"></use></svg><span>Support</span></button>
+</nav>
 <dialog id="tracking" aria-labelledby="tracking-title">
-  <div class="drawer-head"><h2 id="tracking-title">Track a report</h2><button class="icon" id="close-tracking" type="button" aria-label="Close tracking">×</button></div>
+  <div class="drawer-head"><h2 id="tracking-title">Track a report</h2><button class="icon" id="close-tracking" type="button" aria-label="Close tracking"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#close"></use></svg></button></div>
   <p class="muted">Enter the reference you received after sending feedback.</p>
   <form id="tracking-form">
     <label for="tracking-code">Report reference</label>
     <input id="tracking-code" required maxlength="120" autocapitalize="characters" placeholder="ENQ-7K2M-9X4T-6W8P-3H5D" autocomplete="off">
-    <button class="button primary" type="submit">Check status</button>
+    <button class="button with-icon primary" type="submit"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#search"></use></svg><span>Check status</span></button>
     <p id="tracking-message" role="status"></p>
   </form>
   <section id="recent-references" hidden aria-labelledby="recent-reference-title">
@@ -139,23 +168,23 @@
     <h3>Report progress</h3>
     <ol id="tracking-steps"><li>New</li><li>In progress</li><li>Resolved</li></ol>
     <p class="muted" id="tracking-updated"></p>
-    <h3>Servicom reply</h3><p id="tracking-reply"></p><button class="button" id="tracking-chat" type="button">Chat about this report</button>
+    <h3>Servicom reply</h3><p id="tracking-reply"></p><button class="button with-icon" id="tracking-chat" type="button"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#chat"></use></svg><span>Chat about this report</span></button>
   </section>
 </dialog>
 <div class="chat-nudge" id="chat-nudge" hidden>
   <button class="chat-nudge-action" id="chat-nudge-action" type="button">
     <strong>Have an enquiry?</strong><span>Start a chat for help.</span>
   </button>
-  <button class="icon chat-nudge-dismiss" id="chat-nudge-dismiss" type="button" aria-label="Dismiss chat tip">×</button>
+  <button class="icon chat-nudge-dismiss" id="chat-nudge-dismiss" type="button" aria-label="Dismiss chat tip"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#close"></use></svg></button>
 </div>
 <button class="chat-launcher" id="open-chat" type="button" aria-label="Ask for help" aria-haspopup="dialog" aria-controls="voter-chat">
-  <span class="chat-launcher-icon" aria-hidden="true"></span>
+  <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#chat"></use></svg>
 </button>
 <dialog id="voter-chat" class="chat-dialog" aria-labelledby="chat-title">
-  <div class="support-header"><span aria-hidden="true">✳</span><div><h2 id="chat-title">e-Feedback Assistant</h2><p id="chat-mode"></p></div><button class="icon" id="close-chat" type="button" aria-label="Close support">×</button></div>
+  <div class="support-header"><span aria-hidden="true">✳</span><div><h2 id="chat-title">e-Feedback Assistant</h2><p id="chat-mode"></p></div><button class="icon" id="close-chat" type="button" aria-label="Close support"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#close"></use></svg></button></div>
   <div class="support-switch" aria-label="Support mode">
-    <button class="button" id="show-faq" type="button" aria-pressed="true">FAQ assistant</button>
-    <button class="button" id="resume-agent" type="button" aria-pressed="false" hidden>Agent chat</button>
+    <button class="button with-icon" id="show-faq" type="button" aria-pressed="true"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#chat"></use></svg><span>FAQ assistant</span></button>
+    <button class="button with-icon" id="resume-agent" type="button" aria-pressed="false" hidden><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#agent"></use></svg><span>Agent chat</span></button>
   </div>
   <div class="support-scroll" id="support-scroll">
     <ol class="chat-messages" id="chat-messages" role="log" aria-label="Conversation"></ol>
@@ -164,9 +193,9 @@
   <p id="chat-notice" role="status"></p>
   <form id="voter-chat-form">
     <label for="chat-input" class="sr-only">Your message</label><textarea id="chat-input" rows="1" maxlength="2000" required placeholder="Type your question or message"></textarea>
-    <button type="submit" class="button primary">Send message</button>
+    <button type="submit" class="button with-icon primary"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#send"></use></svg><span>Send message</span></button>
   </form>
-  <div class="chat-actions"><button type="button" class="button" id="request-agent">Talk to a human agent</button><button type="button" class="button" id="request-urgent">Urgent issue</button><a href="https://www.inecnigeria.org/contact">INEC contact centre</a></div>
+  <div class="chat-actions"><button type="button" class="button with-icon" id="request-agent"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#agent"></use></svg><span>Talk to a human agent</span></button><button type="button" class="button with-icon" id="request-urgent"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#alert"></use></svg><span>Urgent issue</span></button><a href="https://www.inecnigeria.org/contact">INEC contact centre</a></div>
 </dialog>
 <noscript><p class="notice">Enable JavaScript to complete an election feedback report.</p></noscript>
 </body>

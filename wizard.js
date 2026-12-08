@@ -7,36 +7,37 @@ const fields = el('submission').elements;
 const locationData = window.servicomLocations;
 const stepNames = ['Report type', 'State or territory', 'Local government', 'Report details'];
 const categories = [
-  ['◷', 'Queues and delays', 'Waiting times or late opening'],
-  ['◎', 'Accessibility', 'Access or support for voters'],
-  ['▣', 'Accreditation and equipment', 'Accreditation checks or device issues'],
-  ['◇', 'Staff conduct', 'Treatment by election personnel'],
-  ['!', 'Safety or intimidation', 'Threats or unsafe conditions'],
-  ['▤', 'Voting materials', 'Missing or insufficient materials'],
-  ['i', 'Voter information', 'Signs, directions or instructions'],
-  ['···', 'Other', 'Anything else you observed'],
+  ['clock', 'Queues and delays', 'Waiting times or late opening'],
+  ['location', 'Accessibility', 'Access or support for voters'],
+  ['file', 'Accreditation and equipment', 'Accreditation checks or device issues'],
+  ['agent', 'Staff conduct', 'Treatment by election personnel'],
+  ['alert', 'Safety or intimidation', 'Threats or unsafe conditions'],
+  ['file', 'Voting materials', 'Missing or insufficient materials'],
+  ['info', 'Voter information', 'Signs, directions or instructions'],
+  ['more', 'Other', 'Anything else you observed'],
 ];
 const categoryGroups = {
   Complaint: categories,
   Enquiry: [
-    ['◎', 'Registration and voter cards', 'Registration, collection or transfers'],
-    ['▣', 'Polling-unit information', 'Find out where to vote'],
-    ['i', 'Voting process', 'Ask about procedures or accessibility'],
-    ['···', 'Other', 'Ask another electoral service question'],
+    ['location', 'Registration and voter cards', 'Registration, collection or transfers'],
+    ['file', 'Polling-unit information', 'Find out where to vote'],
+    ['info', 'Voting process', 'Ask about procedures or accessibility'],
+    ['more', 'Other', 'Ask another electoral service question'],
   ],
   Feedback: [
-    ['☆', 'Compliment', 'Something that went well'],
-    ['+', 'Suggestion', 'An idea to improve the process'],
-    ['◎', 'Overall experience', 'Share how the service felt'],
+    ['star', 'Compliment', 'Something that went well'],
+    ['plus', 'Suggestion', 'An idea to improve the process'],
+    ['location', 'Overall experience', 'Share how the service felt'],
   ],
 };
 const portalActions = [
-  ['!', 'Submit a complaint', 'Report a problem with electoral services.', 'Complaint'],
-  ['?', 'Make an enquiry', 'Ask a question and receive guidance.', 'Enquiry'],
-  ['↻', 'Track complaints', 'Check a submission’s progress and read replies.', ''],
-  ['☆', 'Give feedback', 'Rate a service or suggest an improvement.', 'Feedback'],
+  ['alert', 'Submit a complaint', 'Report a problem with electoral services.', 'Complaint'],
+  ['chat', 'Make an enquiry', 'Ask a question and receive guidance.', 'Enquiry'],
+  ['search', 'Track complaints', 'Check a submission’s progress and read replies.', ''],
+  ['star', 'Give feedback', 'Rate a service or suggest an improvement.', 'Feedback'],
 ];
 let step = -1;
+let homeView = 'overview';
 let showingReceipt = false;
 let signingUp = false;
 let profile = sessionStorageValue();
@@ -54,7 +55,7 @@ function choiceCard(title, description, icon, onClick, selected = false) {
   if (icon) {
     const symbol = document.createElement('span');
     symbol.className = 'choice-icon';
-    symbol.textContent = icon;
+    symbol.append(window.eFeedbackIcon(icon));
     symbol.setAttribute('aria-hidden', 'true');
     button.append(symbol);
   }
@@ -103,6 +104,33 @@ function areas() {
   choices('area-choices', locationData[region] || [], el('area-search').value, fields.local_area.value, selectArea);
 }
 
+function renderHome() {
+  const overview = homeView === 'overview';
+  el('portal-overview').hidden = !overview;
+  el('portal-services').hidden = overview;
+  el('nav-overview').toggleAttribute('aria-current', overview);
+  el('nav-services').toggleAttribute('aria-current', !overview);
+  (overview ? el('nav-overview') : el('nav-services')).setAttribute('aria-current', 'page');
+  if (!overview) return;
+  const history = window.eFeedbackReferences.recent().slice(0, 3);
+  el('home-recent-empty').hidden = history.length > 0;
+  el('home-recent').replaceChildren(...history.map(({ id, type }) => {
+    const row = document.createElement('li');
+    const button = document.createElement('button');
+    button.type = 'button';
+    const text = document.createElement('span');
+    const label = document.createElement('strong');
+    const code = document.createElement('small');
+    label.textContent = type || 'Report';
+    code.textContent = id;
+    text.append(label, code);
+    button.append(text, window.eFeedbackIcon('next'));
+    button.onclick = () => window.dispatchEvent(new CustomEvent('efeedback-track-reference', { detail: id }));
+    row.append(button);
+    return row;
+  }));
+}
+
 function showStep(next, focus = true) {
   step = next;
   showingReceipt = false;
@@ -112,6 +140,7 @@ function showStep(next, focus = true) {
   el('progress').hidden = step < 0;
   el('step-label').textContent = 'Step ' + (step + 1) + ' of 4 · ' + stepNames[step];
   el('step-back').hidden = step < 0;
+  if (step < 0) renderHome();
   if (step === 0) {
     el('report-choices').replaceChildren(...categoryGroups[fields.request_type.value].map(([icon, title, hint]) =>
       choiceCard(title, hint, icon, () => { fields.category.value = title; showStep(1); }, title === fields.category.value)));
@@ -126,8 +155,10 @@ function showStep(next, focus = true) {
     el('location-summary').textContent = [fields.request_type.value, fields.category.value, fields.region.value, fields.local_area.value].filter(Boolean).join(' · ');
   }
   if (focus) {
-    screens.get(step).querySelector('h2').focus({ preventScroll: true });
-    (step < 0 ? screens.get(step) : el('progress')).scrollIntoView({ block: 'start' });
+    const activeScreen = step < 0 ? el(homeView === 'overview' ? 'portal-overview' : 'portal-services') : screens.get(step);
+    activeScreen.querySelector('h2').focus({ preventScroll: true });
+    if (step < 0) window.scrollTo({ top: 0 });
+    else el('progress').scrollIntoView({ block: 'start' });
   }
 }
 
@@ -154,6 +185,12 @@ el('again').onclick = () => {
   showStep(-1);
 };
 
+function accountButton(id, icon, label) {
+  const button = el(id);
+  button.querySelector('use').setAttribute('href', 'icons.svg#' + icon);
+  button.querySelector('span').textContent = label;
+}
+
 function showAccount(signUp) {
   signingUp = signUp;
   el('mobile-content').classList.add('voter-signin');
@@ -163,13 +200,15 @@ function showAccount(signUp) {
   el('progress').hidden = true;
   el('report-flow').hidden = true;
   el('account-screen').hidden = false;
+  el('voter-dock').hidden = true;
+  document.body.classList.remove('has-voter-dock');
   el('account-title').textContent = signUp ? 'Create your profile' : 'Log in';
   el('account-description').textContent = signUp
     ? 'This optional profile stays in this browser. Choose a name and a passphrase of at least 8 characters.'
     : 'Use the profile you created in this browser. You can also submit a report as a guest.';
   el('profile-password').autocomplete = signUp ? 'new-password' : 'current-password';
-  el('account-submit').textContent = signUp ? 'Create profile' : 'Log in';
-  el('account-toggle').textContent = signUp ? 'Already have a profile? Log in' : 'Create a profile';
+  accountButton('account-submit', signUp ? 'plus' : 'login', signUp ? 'Create profile' : 'Log in');
+  accountButton('account-toggle', signUp ? 'login' : 'plus', signUp ? 'Already have a profile? Log in' : 'Create a profile');
   el('account-error').textContent = '';
   el('profile-password').value = '';
   el('account-title').focus();
@@ -182,11 +221,17 @@ function closeAccount() {
   el('voter-signin-brand').hidden = true;
   try { sessionStorage.setItem('servicom-voter-visited', '1'); } catch { /* The current tab still works. */ }
   el('account-screen').hidden = true;
+  el('voter-dock').hidden = false;
+  document.body.classList.add('has-voter-dock');
   el('report-flow').hidden = false;
   el('progress').hidden = showingReceipt || step < 0;
-  el('account').textContent = profile ? 'Log out' : 'Log in';
+  accountButton('account', profile ? 'logout' : 'login', profile ? 'Log out' : 'Log in');
   if (showingReceipt) el('receipt').focus();
-  else screens.get(step).querySelector('h2').focus();
+  else if (step < 0) {
+    const panel = el(homeView === 'overview' ? 'portal-overview' : 'portal-services');
+    panel.querySelector('h2').focus({ preventScroll: true });
+    window.scrollTo({ top: 0 });
+  } else screens.get(step).querySelector('h2').focus();
 }
 
 function toHex(bytes) {
@@ -199,7 +244,7 @@ async function passphraseVerifier(password, salt) {
   return toHex(new Uint8Array(bits));
 }
 
-el('account').textContent = profile ? 'Log out' : 'Log in';
+accountButton('account', profile ? 'logout' : 'login', profile ? 'Log out' : 'Log in');
 el('account').onclick = () => {
   if (!profile) {
     showAccount(false);
@@ -207,7 +252,7 @@ el('account').onclick = () => {
   }
   profile = '';
   try { sessionStorage.removeItem('servicom-profile-session'); } catch { /* Session storage is optional. */ }
-  el('account').textContent = 'Log in';
+  accountButton('account', 'login', 'Log in');
 };
 el('account-toggle').onclick = () => showAccount(!signingUp);
 el('account-back').onclick = closeAccount;
@@ -272,8 +317,20 @@ el('portal-actions').replaceChildren(...portalActions.map(([icon, title, hint, k
     fields.request_type.value = kind;
     showStep(0);
   })));
+function selectHome(view) {
+  homeView = view;
+  showStep(-1);
+}
+el('nav-overview').onclick = () => selectHome('overview');
+el('nav-services').onclick = el('start-feedback').onclick = () => selectHome('services');
+el('home-track').onclick = () => el('open-tracking').click();
+el('nav-support').onclick = () => el('open-chat').click();
 showStep(-1, false);
 let visited = false;
 try { visited = Boolean(sessionStorage.getItem('servicom-voter-visited')); } catch { /* Show welcome screen. */ }
 if (!profile && !visited) showAccount(false);
+else {
+  el('voter-dock').hidden = false;
+  document.body.classList.add('has-voter-dock');
+}
 window.setTimeout(() => { el('splash').hidden = true; }, 650);

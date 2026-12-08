@@ -286,3 +286,11 @@ nav a[aria-current=page],nav a:hover,.mobile-link:hover{background:#303d7d;color
 @media(max-width:540px) {
   #voter-chat[open] { inset:auto 8px max(8px,env(safe-area-inset-bottom)) auto; width:calc(100vw - 16px); height:min(620px,calc(100dvh - 16px)); }
 }
+
+.ui-icon { display: inline-block; width: 1.15em; height: 1.15em; flex: none; vertical-align: -.16em; }
+.button.with-icon { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.icon .ui-icon, .search .ui-icon { margin-inline: auto; }
+nav .ui-icon { width: 19px; }
+.chat-launcher .ui-icon { width: 27px; height: 27px; }
+.choice-icon .ui-icon { width: 21px; height: 21px; }
+.receipt-mark .ui-icon { width: 26px; height: 26px; }

@@ -4,6 +4,7 @@
   const get = (id) => document.getElementById(id);
   const faq = window.eFeedbackFAQ;
   const chat = window.eFeedbackChat;
+  const modelEndpoint = window.servicomConfig.modelChatUrl;
   const dialog = get('voter-chat');
   const input = get('chat-input');
   const notice = get('chat-notice');
@@ -22,7 +23,7 @@
 
   const controls = [...dialog.querySelectorAll('button')].filter((button) => button.id !== 'close-chat');
   function render() {
-    const transcript = thread?.messages || [welcome, ...messages];
+    const transcript = thread ? [...thread.messages] : [welcome, ...messages];
     if (awaitingAnswer) transcript.push(chat.message('assistant', 'Looking for an answer…'));
     const signature = JSON.stringify(transcript);
     if (signature !== displayed) {
@@ -34,7 +35,9 @@
     const hasAgent = thread?.messages.some((item) => item.role === 'agent');
     get('chat-mode').textContent = thread
       ? (hasAgent ? 'Conversation with Servicom' : 'Waiting for an agent') + ' · ' + thread.reference
-      : 'Automatic answers from INEC FAQs. Ask for a human at any time.';
+      : modelEndpoint
+        ? 'AI voter support. Please leave personal details out of your message.'
+        : 'Automatic answers from INEC FAQs. Ask for a human at any time.';
     get('faq-topics').hidden = Boolean(thread) || messages.length > 0;
     get('request-agent').hidden = Boolean(thread);
     get('resume-agent').hidden = !recent;
@@ -90,6 +93,32 @@
       render();
       await escalate(faq.isUrgent(text) ? 'urgent' : 'normal');
       return;
+    }
+    if (modelEndpoint && !quickAnswer) {
+      awaitingAnswer = true;
+      render();
+      try {
+        const response = await fetch(modelEndpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ question: text, history: messages.slice(0, -1).slice(-8) }),
+          signal: AbortSignal.timeout(25000),
+        });
+        if (!response.ok) throw new Error('AI service is unavailable.');
+        const answer = await response.json();
+        if (answer.reply) messages.push(chat.message('assistant', answer.reply, answer.source));
+        if (answer.handoff === 'urgent' || answer.handoff === 'normal') {
+          awaitingAnswer = false;
+          await escalate(answer.handoff);
+          return;
+        }
+        if (answer.reply) return;
+      } catch (error) {
+        if (!awaitingAnswer) throw error;
+        notice.textContent = 'AI is temporarily unavailable. I’ll check the voter guide.';
+      } finally {
+        awaitingAnswer = false;
+      }
     }
     let answers = quickAnswer ? [quickAnswer] : faq.match(text, messages.slice(0, -1));
     const endpoint = window.servicomConfig.assistantUrl;
@@ -190,12 +219,28 @@
   };
   get('close-chat').onclick = () => dialog.close();
   get('request-agent').onclick = () => run(() => escalate('normal'));
+  get('home-agent').onclick = () => {
+    if (busy) return;
+    launchFaq();
+    run(async () => {
+      if (recent) {
+        const existing = await chat.read(recent, 'voter');
+        if (existing) {
+          reference = existing.reference;
+          thread = existing;
+          return;
+        }
+      }
+      await escalate('normal');
+    });
+  };
   get('request-urgent').onclick = () => run(() => escalate('urgent'));
   input.addEventListener('keydown', (event) => {
     if (event.key !== 'Enter' || event.shiftKey || event.isComposing) return;
     event.preventDefault();
     if (!busy && input.value.trim()) get('voter-chat-form').requestSubmit();
   });
+  get('show-faq').querySelector('span').textContent = modelEndpoint ? 'AI assistant' : 'FAQ assistant';
   get('voter-chat-form').onsubmit = (event) => {
     event.preventDefault();
     const text = input.value.trim();

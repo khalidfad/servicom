@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="admin.css">
 <script src="config.js" defer></script>
+<script src="icons.js" defer></script>
 <script src="references.js" defer></script>
 <script src="faq.js" defer></script>
 <script src="conversation.js" defer></script>
@@ -23,10 +24,10 @@
     <form id="admin-login-form">
       <label for="admin-username">Username</label><input id="admin-username" required autocomplete="username">
       <label for="admin-password">Passphrase</label><input id="admin-password" type="password" required autocomplete="current-password">
-      <button class="button primary" type="submit">Log in</button>
+      <button class="button with-icon primary" type="submit"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#login"></use></svg><span>Log in</span></button>
       <p class="signin-error" id="admin-login-error" role="alert"></p>
     </form>
-    <div class="sample-login"><div><strong>Sample admin account</strong><p>Username <code>admin</code><br>Passphrase <code>Admin2026!</code></p></div><button class="button" id="fill-admin-login" type="button">Fill details</button></div>
+    <div class="sample-login"><div><strong>Sample admin account</strong><p>Username <code>admin</code><br>Passphrase <code>Admin2026!</code></p></div><button class="button with-icon" id="fill-admin-login" type="button"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#copy"></use></svg><span>Fill details</span></button></div>
   </section>
 </main>
 <div class="shell" id="admin-workspace" hidden>
@@ -34,19 +35,19 @@
   <a class="brand" href="#overview"><span class="mark" aria-hidden="true">✳</span><span>e-Feedback<small>POWERED BY SERVICOM</small></span></a>
   <nav aria-label="Workspace">
     <span class="nav-label">Workspace</span>
-    <a href="#overview" data-view="overview"><span aria-hidden="true">▦</span> Overview</a>
-    <a href="#entries" data-view="entries"><span aria-hidden="true">☷</span> Inbox <b id="nav-count"></b></a>
-    <a href="#agents" data-view="agents"><span aria-hidden="true">◉</span> Agent queue <b id="agent-count"></b></a>
+    <a href="#overview" data-view="overview"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#grid"></use></svg> Overview</a>
+    <a href="#entries" data-view="entries"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#inbox"></use></svg> Inbox <b id="nav-count"></b></a>
+    <a href="#agents" data-view="agents"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#agent"></use></svg> Agent queue <b id="agent-count"></b></a>
   </nav>
   <a class="mobile-link" href="mobile.html" target="_blank" rel="noopener">Open feedback app</a>
-  <button class="button admin-logout" id="admin-logout" type="button">Log out</button>
+  <button class="button with-icon admin-logout" id="admin-logout" type="button"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#logout"></use></svg><span>Log out</span></button>
   <div class="partner-lockup admin-partners-sidebar"><img class="partner-inec" src="inec-logo.png" alt="Independent National Electoral Commission"><img class="servicom-emblem" src="servicom-logo.jpeg" alt="Servicom"></div>
   <div class="sidebar-footer"><span class="avatar">SC</span><div><strong>Servicom Admin</strong><small>Service desk</small></div></div>
 </aside>
 <main>
-  <header class="top"><div><button id="menu" class="icon" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">☰</button><span>Workspace</span><span class="crumb-divider" aria-hidden="true">/</span><strong id="crumb">Overview</strong></div><div class="top-meta"><span class="connection" id="connection" role="status">Connecting…</span><span class="avatar" aria-hidden="true">SC</span></div></header>
+  <header class="top"><div><button id="menu" class="icon" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#menu"></use></svg></button><span>Workspace</span><span class="crumb-divider" aria-hidden="true">/</span><strong id="crumb">Overview</strong></div><div class="top-meta"><span class="connection" id="connection" role="status">Connecting…</span><span class="avatar" aria-hidden="true">SC</span></div></header>
   <div class="content">
-    <section class="intro"><div><p class="eyebrow">ELECTION MONITORING</p><h1 id="title">Overview</h1><p id="subtitle">Monitor mobile submissions and follow up on service issues.</p></div><button class="button primary" id="export"><span aria-hidden="true">⤓</span> Export CSV</button></section>
+    <section class="intro"><div><p class="eyebrow">ELECTION MONITORING</p><h1 id="title">Overview</h1><p id="subtitle">Monitor mobile submissions and follow up on service issues.</p></div><button class="button primary" id="export"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#download"></use></svg> Export CSV</button></section>
     <div id="notice" role="status" hidden></div>
     <div id="overview">
       <section class="metrics" id="metrics" aria-label="Submission counts"></section>
@@ -56,24 +57,24 @@
       </section>
     </div>
     <section class="panel inbox" id="inbox" aria-labelledby="inbox-title">
-      <div class="panel-head"><div><h2 id="inbox-title">Recent feedback</h2><p id="inbox-description">Latest submissions from the voter portal.</p></div><button class="button" id="refresh">↻ Refresh</button></div>
-      <div class="filters"><label class="search"><span aria-hidden="true">⌕</span><input type="search" id="search" aria-label="Search entries" placeholder="Search by subject or reference…"></label><select id="status" aria-label="Filter by status"><option value="">All statuses</option><option>New</option><option>In progress</option><option>Resolved</option></select><select id="request-type" aria-label="Filter by request type"><option value="">All request types</option><option>Complaint</option><option>Enquiry</option><option>Feedback</option></select><select id="category" aria-label="Filter by category"><option value="">All categories</option></select></div>
-      <div class="table-scroll"><table><thead><tr><th scope="col">Report</th><th scope="col">Topic</th><th scope="col">Submitted</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Details</span></th></tr></thead><tbody id="rows"></tbody></table></div>
-      <div class="paging"><span id="results" aria-live="polite"></span><div><button class="button" id="previous">Previous</button> <button class="button" id="next">Next</button></div></div>
+      <div class="panel-head"><div><h2 id="inbox-title">Recent feedback</h2><p id="inbox-description">Latest submissions from the voter portal.</p></div><button class="button" id="refresh"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#refresh"></use></svg> Refresh</button></div>
+      <div class="filters"><label class="search"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#search"></use></svg><input type="search" id="search" aria-label="Search entries" placeholder="Search by subject or reference…"></label><select id="status" aria-label="Filter by status"><option value="">All statuses</option><option>New</option><option>In progress</option><option>Resolved</option></select><select id="request-type" aria-label="Filter by request type"><option value="">All request types</option><option>Complaint</option><option>Enquiry</option><option>Feedback</option></select><select id="category" aria-label="Filter by category"><option value="">All categories</option></select></div>
+      <div class="table-scroll"><table><thead><tr><th scope="col">Report</th><th scope="col">Topic</th><th scope="col" id="queue-date-heading">Submitted</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Details</span></th></tr></thead><tbody id="rows"></tbody></table></div>
+      <div class="paging"><span id="results" aria-live="polite"></span><div><button class="button with-icon" id="previous"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#back"></use></svg><span>Previous</span></button> <button class="button with-icon" id="next"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#next"></use></svg><span>Next</span></button></div></div>
     </section>
   </div>
 </main>
 </div>
 <dialog id="detail" aria-labelledby="detail-title">
-  <div class="drawer-head"><div><p class="admin-reference" id="detail-id"></p><div id="detail-status"></div></div><button id="close" class="icon" aria-label="Close entry">×</button></div>
+  <div class="drawer-head"><div><p class="admin-reference" id="detail-id"></p><div id="detail-status"></div></div><button id="close" class="icon" aria-label="Close entry"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#close"></use></svg></button></div>
   <h2 id="detail-title"></h2><p class="muted" id="detail-meta"></p>
   <dl id="detail-fields"></dl>
   <section id="agent-chat" hidden aria-labelledby="agent-chat-title">
     <h3 id="agent-chat-title">Agent conversation</h3><p id="agent-chat-status" role="status"></p>
     <ol class="chat-messages" id="agent-messages" aria-live="polite"></ol>
-    <form id="agent-chat-form"><label for="agent-message">Message to the voter</label><textarea id="agent-message" rows="2" maxlength="2000" required></textarea><button class="button primary" type="submit">Send chat message</button></form>
+    <form id="agent-chat-form"><label for="agent-message">Message to the voter</label><textarea id="agent-message" rows="2" maxlength="2000" required></textarea><button class="button with-icon primary" type="submit"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#send"></use></svg><span>Send chat message</span></button></form>
   </section>
-  <form id="update"><label for="new-status">Entry status</label><select id="new-status"><option>New</option><option>In progress</option><option>Resolved</option></select><label for="public-reply">Reply to the reporter</label><p class="muted">The reporter can read this reply on the tracking screen.</p><textarea id="public-reply" rows="5" maxlength="2000" placeholder="Share what was reviewed or what happens next"></textarea><button class="button primary">Publish update</button><p id="save-error" role="alert"></p></form>
+  <form id="update"><label for="new-status">Entry status</label><select id="new-status"><option>New</option><option>In progress</option><option>Resolved</option></select><label for="public-reply">Reply to the reporter</label><p class="muted">The reporter can read this reply on the tracking screen.</p><textarea id="public-reply" rows="5" maxlength="2000" placeholder="Share what was reviewed or what happens next"></textarea><button class="button with-icon primary"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#check"></use></svg><span>Publish update</span></button><p id="save-error" role="alert"></p></form>
 </dialog>
 <div id="toast" role="status"></div>
 </body>

@@ -9,6 +9,7 @@ window.servicomConfig = {
   voterChatUrl: '',
   // Optional model-backed endpoint for routing unmatched questions to approved FAQ topics.
   assistantUrl: '',
+  modelChatUrl: '',
   adminChatUrl: '',
   readUpdate(update) {
     if (typeof update === 'string') return { status: update };

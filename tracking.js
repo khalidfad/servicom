@@ -107,6 +107,7 @@
   }
 
   get('open-tracking').onclick = () => open();
+  window.addEventListener('efeedback-track-reference', (event) => open(event.detail));
   get('track-receipt').onclick = (event) => open(event.currentTarget.dataset.reference);
   get('close-tracking').onclick = () => dialog.close();
   dialog.addEventListener('close', () => { requestNumber++; });

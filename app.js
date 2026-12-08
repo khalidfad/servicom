@@ -4,13 +4,14 @@ const byId = (id) => document.getElementById(id);
 const pageSize = 6;
 const { entriesUrl, localStorageKey, localStatusKey } = window.servicomConfig;
 const state = { entries: [], mode: '', page: 0, selected: null, loaded: false };
+const queueDateFormat = new Intl.DateTimeFormat('en-NG', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Africa/Lagos' });
 const dateFormat = new Intl.DateTimeFormat('en-NG', { dateStyle: 'medium', timeZone: 'Africa/Lagos' });
 const numberFormat = new Intl.NumberFormat('en-NG');
 const metrics = [
-  ['Total entries', '☷', '', 'All mobile submissions'],
-  ['New', '◉', 'New', 'Awaiting review'],
-  ['In progress', '◷', 'In progress', 'Under review'],
-  ['Resolved', '✓', 'Resolved', 'Closed entries'],
+  ['Total entries', 'inbox', '', 'All mobile submissions'],
+  ['New', 'alert', 'New', 'Awaiting review'],
+  ['In progress', 'clock', 'In progress', 'Under review'],
+  ['Resolved', 'check', 'Resolved', 'Closed entries'],
 ];
 const sampleCases = [
   ['An accreditation queue formed before opening', 'Queues and delays', 'New', 0, 'The queue moved once a second desk opened.', 2],
@@ -128,7 +129,8 @@ function render() {
   byId('metrics').replaceChildren(...metrics.map(([label, icon, status, note]) => {
     const button = element('button', null, 'metric ' + statusTone(status));
     const head = element('span', label, 'metric-head');
-    const glyph = element('i', icon);
+    const glyph = element('i');
+    glyph.append(window.eFeedbackIcon(icon));
     glyph.setAttribute('aria-hidden', 'true');
     head.append(glyph);
     const count = status ? state.entries.filter((entry) => entry.status === status).length : state.entries.length;
@@ -168,8 +170,19 @@ function queueRank(entry) {
   return entry.status === 'Resolved' ? 0 : entry.chat_priority === 'urgent' ? 2 : entry.chat_priority ? 1 : 0;
 }
 
+function queueTimestamp(entry) {
+  for (const time of [entry.chat_requested_at, entry.submitted_at]) {
+    const value = Date.parse(time);
+    if (Number.isFinite(value)) return value;
+  }
+  return null;
+}
+
 function renderTable() {
-  const entries = filteredEntries().sort((a, b) => queueRank(b) - queueRank(a));
+  const agentQueue = location.hash === '#agents';
+  const entries = filteredEntries().sort(agentQueue
+    ? (a, b) => (queueTimestamp(b) ?? -Infinity) - (queueTimestamp(a) ?? -Infinity)
+    : (a, b) => queueRank(b) - queueRank(a));
   const lastPage = Math.max(0, Math.ceil(entries.length / pageSize) - 1);
   state.page = Math.min(state.page, lastPage);
   const start = state.page * pageSize;
@@ -180,15 +193,30 @@ function renderTable() {
     const row = element('tr');
     const subject = element('td');
     subject.append(label, element('strong', entry.id, 'admin-reference'), element('small', (entry.request_type || 'Feedback') + ' · ' + (entry.reporter || 'Anonymous')));
-    if (entry.chat_priority) subject.append(element('small', entry.chat_priority === 'urgent' ? 'Urgent · Agent requested' : 'Agent requested', 'queue-label'));
-    const details = element('button', 'View', 'button');
+    if (entry.chat_priority) {
+      const urgent = entry.chat_priority === 'urgent';
+      subject.append(element('span', urgent ? 'Urgent' : 'Standard', 'queue-priority' + (urgent ? ' is-urgent' : '')));
+    }
+    const details = element('button', null, 'button with-icon');
+    details.append(window.eFeedbackIcon('search'), element('span', 'View'));
     details.setAttribute('aria-label', 'View ' + entry.id);
     details.addEventListener('click', () => openEntry(entry));
     const action = element('td');
     action.append(details);
     const status = element('td');
     status.append(statusBadge(entry.status));
-    row.append(subject, element('td', entry.category), element('td', dateFormat.format(new Date(entry.submitted_at))), status, action);
+    const dateCell = element('td');
+    const timestamp = agentQueue ? queueTimestamp(entry) : Date.parse(entry.submitted_at);
+    if (Number.isFinite(timestamp)) {
+      const date = new Date(timestamp);
+      const time = element('time', agentQueue ? queueDateFormat.format(date) : dateFormat.format(date));
+      time.dateTime = date.toISOString();
+      dateCell.append(time);
+      if (agentQueue && !Number.isFinite(Date.parse(entry.chat_requested_at))) dateCell.append(element('small', 'Report submitted'));
+    } else {
+      dateCell.textContent = '—';
+    }
+    row.append(subject, element('td', entry.category), dateCell, status, action);
     return row;
   }));
   if (!visible.length) {
@@ -322,7 +350,7 @@ function route() {
   const copy = {
     overview: ['Overview', 'Monitor polling-place feedback and follow up on issues.', 'Recent feedback', 'Latest submissions from the voter portal.'],
     entries: ['Inbox', 'Search, review and manage election feedback.', 'All entries', 'Complaints, enquiries and feedback from the voter portal.'],
-    agents: ['Agent queue', 'Review requests for human support and reply to voters.', 'Open conversations', 'Urgent requests appear first. Open a report to reply.'],
+    agents: ['Agent queue', 'Review requests for human support and reply to voters.', 'Open conversations', 'Newest requests first. Open a report to reply.'],
   };
   const [title, subtitle, inbox, description] = copy[view];
   byId('title').textContent = title;
@@ -331,6 +359,7 @@ function route() {
   byId('overview').hidden = view !== 'overview';
   byId('inbox-title').textContent = inbox;
   byId('inbox-description').textContent = description;
+  byId('queue-date-heading').textContent = view === 'agents' ? 'Requested (WAT)' : 'Submitted';
   document.querySelectorAll('[data-view]').forEach((link) => {
     if (link.dataset.view === view) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');

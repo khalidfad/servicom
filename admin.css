@@ -113,3 +113,18 @@
 }
 .admin-partners-sidebar .partner-inec { width: min(100%, 184px); }
 .admin-partners-sidebar .servicom-emblem { width: min(100%, 116px); }
+
+.admin-app .queue-priority {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 3px 7px;
+  border-radius: 5px;
+  background: #e8f0fd;
+  color: #264675;
+  font-size: .75rem;
+  font-weight: 700;
+}
+.admin-app .queue-priority.is-urgent {
+  background: #fce9e6;
+  color: #9b2b20;
+}
