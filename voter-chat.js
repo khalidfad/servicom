@@ -159,6 +159,7 @@
     notice.textContent = '';
     if (!dialog.open) {
       dialog.showModal();
+      get('nav-support').setAttribute('aria-expanded', 'true');
       dismissTip();
     }
     render();
@@ -207,7 +208,10 @@
     openFaq();
   }
 
-  dialog.addEventListener('close', dismissTip);
+  dialog.addEventListener('close', () => {
+    get('nav-support').setAttribute('aria-expanded', 'false');
+    dismissTip();
+  });
   get('open-chat').onclick = launchFaq;
   get('chat-nudge-action').onclick = launchFaq;
   get('chat-nudge-dismiss').onclick = dismissTip;
@@ -273,6 +277,7 @@
     messages = [];
     if (!dialog.open) {
       dialog.showModal();
+      get('nav-support').setAttribute('aria-expanded', 'true');
       dismissTip();
     }
     notice.textContent = '';

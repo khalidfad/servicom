@@ -103,6 +103,7 @@
     result.hidden = true;
     message.textContent = '';
     dialog.showModal();
+    get('open-tracking').setAttribute('aria-expanded', 'true');
     if (reference) check();
   }
 
@@ -110,7 +111,10 @@
   window.addEventListener('efeedback-track-reference', (event) => open(event.detail));
   get('track-receipt').onclick = (event) => open(event.currentTarget.dataset.reference);
   get('close-tracking').onclick = () => dialog.close();
-  dialog.addEventListener('close', () => { requestNumber++; });
+  dialog.addEventListener('close', () => {
+    requestNumber++;
+    get('open-tracking').setAttribute('aria-expanded', 'false');
+  });
   form.addEventListener('submit', (event) => { event.preventDefault(); check(); });
   window.addEventListener('storage', (event) => {
     if (local && dialog.open && lastReference && code.value.trim() === lastReference &&

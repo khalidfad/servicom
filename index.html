@@ -4,10 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>e-Feedback · Servicom Admin</title>
+<link rel="icon" href="efeedback-logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="admin.css">
 <script src="config.js" defer></script>
 <script src="icons.js" defer></script>
+<script src="password.js" defer></script>
 <script src="references.js" defer></script>
 <script src="faq.js" defer></script>
 <script src="conversation.js" defer></script>
@@ -15,7 +17,7 @@
 </head>
 <body class="admin-app">
 <main class="signin-layout" id="admin-signin" hidden>
-  <aside class="signin-brand"><a class="brand" href="index.html"><span class="mark" aria-hidden="true">✳</span><span>e-Feedback<small>Powered by Servicom</small></span></a><div><p class="eyebrow">ADMIN WORKSPACE</p><h1>Election feedback, in one place.</h1><p>Review reports from polling places and track what needs follow-up.</p></div></aside>
+  <aside class="signin-brand"><a class="brand" href="index.html"><img class="efeedback-mark" src="efeedback-logo.svg" alt="" width="40" height="40"><span>e-Feedback<small>Powered by Servicom</small></span></a><div><p class="eyebrow">ADMIN WORKSPACE</p><h1>Election feedback, in one place.</h1><p>Review reports from polling places and track what needs follow-up.</p></div></aside>
   <section class="signin-card" aria-labelledby="signin-title">
     <div class="partner-lockup admin-partners-signin"><img class="partner-inec" src="inec-logo.png" alt="Independent National Electoral Commission"><img class="servicom-emblem" src="servicom-logo.jpeg" alt="Servicom"></div>
     <p class="eyebrow">SERVICOM ADMIN</p>
@@ -23,16 +25,16 @@
     <p class="muted">Use the sample account to explore the local admin workspace.</p>
     <form id="admin-login-form">
       <label for="admin-username">Username</label><input id="admin-username" required autocomplete="username">
-      <label for="admin-password">Passphrase</label><input id="admin-password" type="password" required autocomplete="current-password">
+      <label for="admin-password">Password</label><div class="password-field"><input id="admin-password" type="password" required autocomplete="current-password"><button class="icon password-toggle" type="button" aria-label="Show password" aria-controls="admin-password" data-password-toggle><svg class="password-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.5"/><path class="password-eye-slash" d="m4 4 16 16"/></svg></button></div>
       <button class="button with-icon primary" type="submit"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#login"></use></svg><span>Log in</span></button>
       <p class="signin-error" id="admin-login-error" role="alert"></p>
     </form>
-    <div class="sample-login"><div><strong>Sample admin account</strong><p>Username <code>admin</code><br>Passphrase <code>Admin2026!</code></p></div><button class="button with-icon" id="fill-admin-login" type="button"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#copy"></use></svg><span>Fill details</span></button></div>
+    <div class="sample-login"><div><strong>Sample admin account</strong><p>Username <code>admin</code><br>Password <code>Admin2026!</code></p></div><button class="button with-icon" id="fill-admin-login" type="button"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#copy"></use></svg><span>Fill details</span></button></div>
   </section>
 </main>
 <div class="shell" id="admin-workspace" hidden>
 <aside id="sidebar">
-  <a class="brand" href="#overview"><span class="mark" aria-hidden="true">✳</span><span>e-Feedback<small>POWERED BY SERVICOM</small></span></a>
+  <a class="brand" href="#overview"><img class="efeedback-mark" src="efeedback-logo.svg" alt="" width="40" height="40"><span>e-Feedback<small>POWERED BY SERVICOM</small></span></a>
   <nav aria-label="Workspace">
     <span class="nav-label">Workspace</span>
     <a href="#overview" data-view="overview"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#grid"></use></svg> Overview</a>

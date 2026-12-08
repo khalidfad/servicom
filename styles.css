@@ -294,3 +294,36 @@ nav .ui-icon { width: 19px; }
 .chat-launcher .ui-icon { width: 27px; height: 27px; }
 .choice-icon .ui-icon { width: 21px; height: 21px; }
 .receipt-mark .ui-icon { width: 26px; height: 26px; }
+
+.efeedback-mark { display:block; flex:none; width:40px; height:40px; }
+.support-header .efeedback-mark { width:36px; height:36px; border:1px solid #ffffff52; border-radius:9px; }
+
+.password-field { position: relative; width: 100%; }
+.signin-card .password-field input {
+  display: block;
+  width: 100%;
+  padding-right: 52px;
+}
+.signin-card .password-field .password-toggle {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  right: 2px;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  color: #24473b;
+  background: transparent;
+  cursor: pointer;
+}
+.signin-card .password-toggle:hover { background: #e8f3ed; }
+.signin-card .password-toggle:focus-visible { outline-offset: -4px; }
+.password-eye { display: block; width: 22px; height: 22px; }
+.password-eye-slash { visibility: hidden; }
+.password-toggle.is-revealed .password-eye-slash { visibility: visible; }

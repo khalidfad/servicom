@@ -104,7 +104,7 @@
 .election-app dialog .button, .election-app dialog .icon { min-height: 44px; }
 .election-app .wizard input, .election-app .wizard textarea { border-color: #87988d; }
 .election-app .wizard input::placeholder, .election-app .wizard textarea::placeholder { color: #5c5c5c; }
-.election-app .screen h2:focus { outline: 3px solid #234382; outline-offset: 3px; }
+.election-app [tabindex="-1"]:focus { outline: none; }
 .voter-footer {
   grid-column: 1 / -1;
   display: flex;
@@ -185,30 +185,67 @@
   inset: auto 0 0;
   display: grid;
   grid-template-columns: repeat(4,minmax(0,1fr));
-  gap: 2px;
   width: min(540px,100%);
   margin-inline: auto;
-  padding: 5px 8px max(6px,env(safe-area-inset-bottom,0px));
+  padding: 4px 10px max(6px,env(safe-area-inset-bottom,0px));
   background: #fff;
-  border: 1px solid #dce5df;
-  border-radius: 16px 16px 0 0;
-  box-shadow: 0 -4px 24px #193b2d13;
+  border-top: 1px solid #e6ede8;
+  box-shadow: 0 -4px 20px #193b2d0b;
 }
 .dock-item {
-  min-height: 49px;
+  position: relative;
+  isolation: isolate;
+  min-height: 54px;
   border: 0;
-  border-radius: 10px;
+  border-radius: 12px;
   display: grid;
   place-content: center;
   justify-items: center;
-  gap: 2px;
-  background: #fff;
-  color: #41564c;
-  font-size: .75rem;
+  gap: 3px;
+  background: transparent;
+  color: #33443d;
+  font-size: .69rem;
   font-weight: 700;
+  -webkit-tap-highlight-color: transparent;
+  transition: color .2s ease;
 }
-.dock-item .ui-icon { width: 20px; height: 20px; }
-.dock-item:hover, .dock-item[aria-current=page] { background: #e6f3eb; color: #007345; }
+.dock-item::before {
+  position: absolute;
+  z-index: -1;
+  content: '';
+  width: 48px;
+  height: 29px;
+  inset: 4px 0 auto;
+  margin-inline: auto;
+  border-radius: 18px;
+  background: #e4f3eb;
+  opacity: 0;
+  transform: scale(.55);
+  transition: transform .23s cubic-bezier(.2,.65,.35,1.2), opacity .2s ease;
+}
+.dock-item .ui-icon {
+  width: 23px;
+  height: 23px;
+  transition: transform .23s cubic-bezier(.2,.65,.35,1.2);
+}
+.dock-item:is([aria-current=page],[aria-expanded=true]) { color: #007345; }
+.dock-item:is(:focus-visible,[aria-current=page],[aria-expanded=true])::before {
+  opacity: 1;
+  transform: scale(1);
+}
+.dock-item:is([aria-current=page],[aria-expanded=true]) .ui-icon { transform: translateY(-1px) scale(1.08); }
+.dock-item:active .ui-icon { transform: scale(.82); }
+.dock-item:active::before { opacity: 1; transform: scale(.82); }
+.dock-item:focus-visible { outline-offset: -3px; }
+@media (hover:hover) {
+  .dock-item:hover::before { opacity: 1; transform: scale(1); }
+}
+@media (min-width:741px) {
+  .voter-dock { border-inline: 1px solid #e6ede8; border-radius: 16px 16px 0 0; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .dock-item, .dock-item .ui-icon, .dock-item::before { transition: none; }
+}
 .has-voter-dock .chat-launcher { bottom: calc(79px + env(safe-area-inset-bottom,0px)); }
 .has-voter-dock .chat-nudge { bottom: calc(145px + env(safe-area-inset-bottom,0px)); }
 .has-voter-dock .mobile-content { padding-bottom: calc(132px + env(safe-area-inset-bottom,0px)); }
@@ -222,7 +259,7 @@
   .election-app .feedback-hero .privacy-note { margin-top: 10px; }
   .election-app .mobile-top { min-height: 60px; padding-block: 8px; }
   .election-app .mobile-top .brand { font-size: 1.2rem; }
-  .election-app .mobile-top .mark { width: 33px; height: 33px; }
+  .election-app .mobile-top .efeedback-mark { width: 34px; height: 34px; }
   .voter-welcome { padding: 15px; }
 }
 

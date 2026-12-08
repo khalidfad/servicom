@@ -204,13 +204,14 @@ function showAccount(signUp) {
   document.body.classList.remove('has-voter-dock');
   el('account-title').textContent = signUp ? 'Create your profile' : 'Log in';
   el('account-description').textContent = signUp
-    ? 'This optional profile stays in this browser. Choose a name and a passphrase of at least 8 characters.'
+    ? 'This optional profile stays in this browser. Choose a username and a password of at least 8 characters.'
     : 'Use the profile you created in this browser. You can also submit a report as a guest.';
   el('profile-password').autocomplete = signUp ? 'new-password' : 'current-password';
   accountButton('account-submit', signUp ? 'plus' : 'login', signUp ? 'Create profile' : 'Log in');
   accountButton('account-toggle', signUp ? 'login' : 'plus', signUp ? 'Already have a profile? Log in' : 'Create a profile');
   el('account-error').textContent = '';
   el('profile-password').value = '';
+  window.eFeedbackHidePassword('profile-password');
   el('account-title').focus();
 }
 
@@ -263,10 +264,10 @@ el('account-form').addEventListener('submit', async (event) => {
   const passphrase = el('profile-password').value;
   const error = el('account-error');
   error.textContent = '';
-  if (!name) { error.textContent = 'Enter a profile name.'; return; }
+  if (!name) { error.textContent = 'Enter a username.'; return; }
   if (name.toLowerCase() === 'voter') {
     if (action) { error.textContent = 'Choose a different profile name.'; return; }
-    if (passphrase !== 'Voter2026!') { error.textContent = 'The profile name or passphrase is incorrect.'; return; }
+    if (passphrase !== 'Voter2026!') { error.textContent = 'The username or password is incorrect.'; return; }
     profile = 'voter';
     try { sessionStorage.setItem('servicom-profile-session', profile); } catch { /* The current tab still works. */ }
     closeAccount();
@@ -288,7 +289,7 @@ el('account-form').addEventListener('submit', async (event) => {
     } else {
       const record = saved ? JSON.parse(saved) : null;
       if (!record || await passphraseVerifier(passphrase, new Uint8Array(record.salt)) !== record.verifier) {
-        error.textContent = 'The profile name or passphrase is incorrect.';
+        error.textContent = 'The username or password is incorrect.';
         return;
       }
       profile = record.name;

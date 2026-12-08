@@ -1,8 +1,8 @@
 'use strict';
 
 const cachePrefix = 'servicom-feedback-' + self.registration.scope + '-';
-const cacheName = cachePrefix + 'v22';
-const files = ['mobile.html', 'icons.svg', 'icons.js', 'styles.css', 'voter.css', 'inter-latin-400.woff2', 'inter-latin-700.woff2', 'inter-latin-ext-400.woff2', 'inter-latin-ext-700.woff2', 'config.js', 'references.js', 'mobile.js', 'wizard.js', 'tracking.js', 'faq.js', 'conversation.js', 'voter-chat.js', 'inec-logo.png', 'servicom-logo.jpeg', 'locations.js', 'pwa.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+const cacheName = cachePrefix + 'v26';
+const files = ['mobile.html', 'icons.svg', 'efeedback-logo.svg', 'icons.js', 'password.js', 'styles.css', 'voter.css', 'inter-latin-400.woff2', 'inter-latin-700.woff2', 'inter-latin-ext-400.woff2', 'inter-latin-ext-700.woff2', 'config.js', 'references.js', 'mobile.js', 'wizard.js', 'tracking.js', 'faq.js', 'conversation.js', 'voter-chat.js', 'inec-logo.png', 'servicom-logo.jpeg', 'locations.js', 'pwa.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 const staticURLs = new Set(files.map((file) => new URL(file, self.registration.scope).href));
 const formURL = new URL('mobile.html', self.registration.scope).href;
 

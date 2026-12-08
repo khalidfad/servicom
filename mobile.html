@@ -6,12 +6,13 @@
 <meta name="theme-color" content="#007345">
 <title>e-Feedback · Powered by Servicom</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
+<link rel="icon" href="efeedback-logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="voter.css">
 <script src="config.js" defer></script>
 <script src="icons.js" defer></script>
+<script src="password.js" defer></script>
 <script src="references.js" defer></script>
 <script src="locations.js" defer></script>
 <script src="mobile.js" defer></script>
@@ -26,7 +27,7 @@
 <div class="splash" id="splash" aria-hidden="true"><img class="servicom-emblem" src="servicom-logo.jpeg" alt="Servicom"><strong>e-Feedback</strong><span>Powered by Servicom</span></div>
 <a class="skip-link" href="#mobile-content">Skip to main content</a>
 <header class="mobile-top">
-  <a class="brand" href="mobile.html"><span class="mark" aria-hidden="true">✳</span><span>e-Feedback<small>Powered by Servicom</small></span></a>
+  <a class="brand" href="mobile.html"><img class="efeedback-mark" src="efeedback-logo.svg" alt="" width="40" height="40"><span>e-Feedback<small>Powered by Servicom</small></span></a>
   <div class="mobile-actions"><button class="button with-icon" id="install" type="button" hidden><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#download"></use></svg><span>Install app</span></button><button class="button with-icon" id="account" type="button"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#login"></use></svg><span>Log in</span></button></div>
 </header>
 <main class="mobile-content" id="mobile-content" tabindex="-1">
@@ -129,14 +130,14 @@
       <h2 id="account-title" tabindex="-1">Log in</h2>
       <p id="account-description" class="muted"></p>
       <form id="account-form">
-        <label for="profile-name">Profile name</label>
+        <label for="profile-name">Username</label>
         <input id="profile-name" name="name" maxlength="80" required autocomplete="username">
-        <label for="profile-password">Passphrase</label>
-        <input id="profile-password" name="password" type="password" minlength="8" maxlength="128" required aria-describedby="account-description">
+        <label for="profile-password">Password</label>
+        <div class="password-field"><input id="profile-password" name="password" type="password" minlength="8" maxlength="128" required aria-describedby="account-description"><button class="icon password-toggle" type="button" aria-label="Show password" aria-controls="profile-password" data-password-toggle><svg class="password-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.5"/><path class="password-eye-slash" d="m4 4 16 16"/></svg></button></div>
         <button class="button with-icon primary" id="account-submit" type="submit"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#login"></use></svg><span>Log in</span></button>
         <p id="account-error" role="alert"></p>
       </form>
-      <div class="sample-login" id="voter-sample"><div><strong>Sample voter account</strong><p>Profile name <code>voter</code><br>Passphrase <code>Voter2026!</code></p></div><button class="button with-icon" id="fill-voter-login" type="button"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#copy"></use></svg><span>Fill details</span></button></div>
+      <div class="sample-login" id="voter-sample"><div><strong>Sample voter account</strong><p>Username <code>voter</code><br>Password <code>Voter2026!</code></p></div><button class="button with-icon" id="fill-voter-login" type="button"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#copy"></use></svg><span>Fill details</span></button></div>
       <div class="account-links">
         <button class="button with-icon quiet" id="account-toggle" type="button"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#plus"></use></svg><span>Create a profile</span></button>
         <button class="button with-icon" id="account-back" type="button"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#next"></use></svg><span>Continue as guest</span></button>
@@ -148,8 +149,8 @@
 <nav class="voter-dock" id="voter-dock" aria-label="Voter portal" hidden>
   <button class="dock-item" type="button" id="nav-overview" aria-current="page"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#grid"></use></svg><span>Overview</span></button>
   <button class="dock-item" type="button" id="nav-services"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#file"></use></svg><span>Feedback</span></button>
-  <button class="dock-item" type="button" id="open-tracking" aria-label="Track report"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#search"></use></svg><span>Track</span></button>
-  <button class="dock-item" type="button" id="nav-support"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#chat"></use></svg><span>Support</span></button>
+  <button class="dock-item" type="button" id="open-tracking" aria-label="Track report" aria-haspopup="dialog" aria-controls="tracking" aria-expanded="false"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#search"></use></svg><span>Track</span></button>
+  <button class="dock-item" type="button" id="nav-support" aria-haspopup="dialog" aria-controls="voter-chat" aria-expanded="false"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#chat"></use></svg><span>Support</span></button>
 </nav>
 <dialog id="tracking" aria-labelledby="tracking-title">
   <div class="drawer-head"><h2 id="tracking-title">Track a report</h2><button class="icon" id="close-tracking" type="button" aria-label="Close tracking"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#close"></use></svg></button></div>
@@ -181,7 +182,7 @@
   <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#chat"></use></svg>
 </button>
 <dialog id="voter-chat" class="chat-dialog" aria-labelledby="chat-title">
-  <div class="support-header"><span aria-hidden="true">✳</span><div><h2 id="chat-title">e-Feedback Assistant</h2><p id="chat-mode"></p></div><button class="icon" id="close-chat" type="button" aria-label="Close support"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#close"></use></svg></button></div>
+  <div class="support-header"><img class="efeedback-mark" src="efeedback-logo.svg" alt="" width="36" height="36"><div><h2 id="chat-title">e-Feedback Assistant</h2><p id="chat-mode"></p></div><button class="icon" id="close-chat" type="button" aria-label="Close support"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#close"></use></svg></button></div>
   <div class="support-switch" aria-label="Support mode">
     <button class="button with-icon" id="show-faq" type="button" aria-pressed="true"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#chat"></use></svg><span>FAQ assistant</span></button>
     <button class="button with-icon" id="resume-agent" type="button" aria-pressed="false" hidden><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#agent"></use></svg><span>Agent chat</span></button>

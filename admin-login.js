@@ -41,7 +41,7 @@ document.getElementById('fill-admin-login').onclick = () => {
 login.addEventListener('submit', (event) => {
   event.preventDefault();
   if (username.value.trim().toLowerCase() !== 'admin' || password.value !== 'Admin2026!') {
-    loginError.textContent = 'The username or passphrase is incorrect.';
+    loginError.textContent = 'The username or password is incorrect.';
     return;
   }
   try { sessionStorage.setItem(sessionKey, '1'); } catch { /* The current page still works. */ }
