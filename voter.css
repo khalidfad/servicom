@@ -35,10 +35,15 @@
 }
 .service-strip a { display: flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 3px; }
 .service-strip a:focus-visible { outline-color: white; }
-.election-app .mobile-top { padding-inline: max(20px, calc((100vw - 1120px) / 2)); }
-.election-app .mobile-top .brand { color: #102c23; }
-.election-app .mobile-top .mark { color: #fff; background: #007345; border-radius: 10px; }
-.election-app .mobile-actions .button { min-height: 44px; padding-inline: 12px; }
+.election-app .mobile-top {
+  display: grid;
+  padding-inline: max(20px, calc((100vw - 1120px) / 2));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.mobile-top .mobile-partner { display: block; height: auto; max-width: 100%; }
+.mobile-partner-inec { width: 136px; justify-self: start; }
+.mobile-partner-servicom { width: clamp(62px, 12vw, 84px); justify-self: end; }
 .election-app #open-tracking { background: #edf5ff; color: var(--service-blue); border-color: #dae5f7; }
 .election-app .mobile-content {
   max-width: 1160px;
@@ -76,7 +81,6 @@
   line-height: 1.05;
   margin: 10px 0 16px;
 }
-.election-app .feedback-hero .partner-lockup { max-width: 296px; margin-bottom: 24px; }
 .election-app .privacy-note { margin-top: 24px; background: #ffffff14; }
 .election-app .wizard { padding: clamp(16px, 3vw, 32px); border-color: #dce5df; background: #fdfdfd; border-radius: 20px; }
 .election-app .screen h2 { font-size: clamp(1.5rem, 2.75vw, 2.1rem); }
@@ -110,12 +114,17 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
+  align-items: center;
   gap: 8px 20px;
   padding: 12px 0;
   border-top: 1px solid #d7e4dc;
   color: #4e5d55;
   font-size: .875rem;
 }
+.voter-footer-brand { display: grid; gap: 2px; }
+.voter-footer-brand strong { color: #102c23; font-size: 1rem; }
+.voter-footer-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.voter-footer-links .button { min-height: 44px; padding-inline: 12px; }
 .voter-footer a { color: #234382; text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 740px) {
   .service-strip { padding-inline: 16px; }
@@ -123,7 +132,6 @@
   .election-app .mobile-content, .election-app .voter-signin { grid-template-columns: minmax(0, 1fr); max-width: 620px; gap: 16px; padding: 16px 16px 98px; }
   .election-app .feedback-hero, .election-app .voter-signin-brand { padding: 20px; border-radius: 16px; }
   .election-app .feedback-hero h1, .election-app .voter-signin-brand h1 { max-width: 22ch; font-size: clamp(1.8rem, 6vw, 2.5rem); margin-bottom: 10px; }
-  .election-app .feedback-hero .partner-lockup { margin-bottom: 12px; max-width: 230px; }
   .election-app .privacy-note { margin-top: 14px; }
   .election-app .portal-actions .choice-card { padding: 12px; min-height: 142px; }
 }
@@ -258,8 +266,6 @@
   .election-app .feedback-hero h1 { font-size: 1.28rem; max-width: none; }
   .election-app .feedback-hero .privacy-note { margin-top: 10px; }
   .election-app .mobile-top { min-height: 60px; padding-block: 8px; }
-  .election-app .mobile-top .brand { font-size: 1.2rem; }
-  .election-app .mobile-top .efeedback-mark { width: 34px; height: 34px; }
   .voter-welcome { padding: 15px; }
 }
 
@@ -298,3 +304,8 @@
   font-size: .875rem;
 }
 .agent-suggestion .button { margin-top: 7px; }
+
+#overview-services { margin: 0 0 16px; }
+#overview-services .choice-card { min-height: 116px; }
+.chat-region { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 12px 8px; font-size: .8rem; }
+.chat-region select { min-width: 0; max-width: 100%; }

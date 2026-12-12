@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="admin.css">
 <script src="config.js" defer></script>
+<script src="locations.js" defer></script>
 <script src="icons.js" defer></script>
 <script src="password.js" defer></script>
 <script src="references.js" defer></script>
@@ -39,6 +40,9 @@
     <span class="nav-label">Workspace</span>
     <a href="#overview" data-view="overview"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#grid"></use></svg> Overview</a>
     <a href="#entries" data-view="entries"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#inbox"></use></svg> Inbox <b id="nav-count"></b></a>
+    <a href="#complaints" data-view="complaints">Complaints</a>
+    <a href="#enquiries" data-view="enquiries">Enquiries</a>
+    <a href="#feedback" data-view="feedback">Feedback</a>
     <a href="#agents" data-view="agents"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#agent"></use></svg> Agent queue <b id="agent-count"></b></a>
     <button class="button with-icon" id="manage-agents" type="button" aria-haspopup="dialog" aria-controls="agent-accounts" hidden><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="icons.svg#plus"></use></svg><span>Create agent</span></button>
   </nav>
@@ -53,6 +57,7 @@
     <section class="intro"><div><p class="eyebrow">ELECTION MONITORING</p><h1 id="title">Overview</h1><p id="subtitle">Monitor mobile submissions and follow up on service issues.</p></div><button class="button primary" id="export"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#download"></use></svg> Export CSV</button></section>
     <div id="notice" role="status" hidden></div>
     <div id="overview">
+      <section class="panel state-summary"><h2>State workload</h2><p class="muted">Open cases by state. Select a state to review its entries.</p><div id="state-summary"></div></section>
       <section class="metrics" id="metrics" aria-label="Submission counts"></section>
       <section class="panels" aria-label="Submission analytics">
         <article class="panel activity"><div class="panel-head"><div><h2>Submission activity</h2><p>Reports received over time</p></div><select id="period" aria-label="Activity period"><option value="7">Last 7 days</option><option value="14">Last 14 days</option><option value="30">Last 30 days</option></select></div><canvas id="chart" role="img" aria-label="Submission activity"></canvas><p class="chart-key"><i></i> Reports received</p></article>
@@ -61,7 +66,7 @@
     </div>
     <section class="panel inbox" id="inbox" aria-labelledby="inbox-title">
       <div class="panel-head"><div><h2 id="inbox-title">Recent feedback</h2><p id="inbox-description">Latest submissions from the voter portal.</p></div><button class="button" id="refresh"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#refresh"></use></svg> Refresh</button></div>
-      <div class="filters"><label class="search"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#search"></use></svg><input type="search" id="search" aria-label="Search entries" placeholder="Search by subject or reference…"></label><select id="status" aria-label="Filter by status"><option value="">All statuses</option><option>New</option><option>In progress</option><option>Resolved</option></select><select id="request-type" aria-label="Filter by request type"><option value="">All request types</option><option>Complaint</option><option>Enquiry</option><option>Feedback</option></select><select id="category" aria-label="Filter by category"><option value="">All categories</option></select></div>
+      <div class="filters"><label class="search"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#search"></use></svg><input type="search" id="search" aria-label="Search entries" placeholder="Search by subject or reference…"></label><select id="status" aria-label="Filter by status"><option value="">All statuses</option><option>New</option><option>In progress</option><option>Resolved</option></select><select id="request-type" aria-label="Filter by request type"><option value="">All request types</option><option>Complaint</option><option>Enquiry</option><option>Feedback</option></select><select id="state-filter" aria-label="Filter by state"><option value="">All states</option></select><select id="category" aria-label="Filter by category"><option value="">All categories</option></select></div>
       <div class="table-scroll"><table><thead><tr><th scope="col">Report</th><th scope="col">Topic</th><th scope="col" id="queue-date-heading">Submitted</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Details</span></th></tr></thead><tbody id="rows"></tbody></table></div>
       <div class="paging"><span id="results" aria-live="polite"></span><div><button class="button with-icon" id="previous"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#back"></use></svg><span>Previous</span></button> <button class="button with-icon" id="next"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#next"></use></svg><span>Next</span></button></div></div>
     </section>
@@ -86,7 +91,7 @@
   <form id="create-agent-form">
     <label for="new-agent-name">Name</label><input id="new-agent-name" required maxlength="100" autocomplete="off">
     <label for="new-agent-username">Username</label><input id="new-agent-username" required minlength="3" maxlength="40" pattern="[A-Za-z0-9][A-Za-z0-9._\-]{2,39}" autocomplete="off">
-    <label for="new-agent-password">Password</label><input id="new-agent-password" type="password" required minlength="12" maxlength="128" autocomplete="new-password" aria-describedby="agent-password-hint">
+    <label for="new-agent-region">Assigned state</label><select id="new-agent-region"><option value="">All states and general support</option></select><label for="new-agent-password">Password</label><input id="new-agent-password" type="password" required minlength="12" maxlength="128" autocomplete="new-password" aria-describedby="agent-password-hint">
     <p class="muted" id="agent-password-hint">Use at least 12 characters.</p>
     <button class="button primary" type="submit">Create agent account</button>
   </form>

@@ -16,6 +16,7 @@ let dashboardLoaded = false;
 
 function openWorkspace(staff = null) {
   workspace.dataset.staffRole = staff?.role || '';
+  workspace.dataset.staffRegion = staff?.region || '';
   if (staff?.role === 'agent') location.hash = 'agents';
   if (staff) {
     document.getElementById('staff-name').textContent = staff.username;
@@ -66,7 +67,7 @@ async function localSignIn(name, secret) {
   if (!agent || await localPasswordHash(secret, agent.salt) !== agent.verifier) {
     throw new Error('The username or password is incorrect.');
   }
-  return { username: agent.username, role: 'agent' };
+  return { username: agent.username, role: 'agent', region: agent.region };
 }
 
 async function createLocalAgent(data) {
@@ -81,7 +82,7 @@ async function createLocalAgent(data) {
   const verifier = await localPasswordHash(data.password, salt);
   const existing = localAgents();
   if (existing.some((agent) => agent.username === username)) throw new Error('That username is already in use.');
-  localStorage.setItem(localAgentsKey, JSON.stringify([...existing, { username, name, salt, verifier }]));
+  localStorage.setItem(localAgentsKey, JSON.stringify([...existing, { username, name, salt, verifier, region: data.region }]));
   return { username, name };
 }
 
@@ -144,10 +145,12 @@ const agentDialog = document.getElementById('agent-accounts');
 const agentMessage = document.getElementById('agent-account-message');
 const agentList = document.getElementById('agent-account-list');
 const agentForm = document.getElementById('create-agent-form');
+const agentRegion = document.getElementById('new-agent-region');
+for (const name of Object.keys(window.servicomLocations)) agentRegion.add(new Option(name, name));
 
 async function showAgents() {
   const agents = isLocal ? localAgents() : (await staffRequest('/agents')).agents;
-  const list = agents.length ? agents.map(({ name, username }) => name + ' · ' + username) : ['No agent accounts yet.'];
+  const list = agents.length ? agents.map(({ name, username, region }) => name + ' · ' + username + ' · ' + (region || 'All states')) : ['No agent accounts yet.'];
   agentList.replaceChildren(...list.map((text) => {
     const item = document.createElement('li');
     item.textContent = text;
@@ -171,6 +174,7 @@ agentForm.onsubmit = async (event) => {
   try {
     const details = {
       name: document.getElementById('new-agent-name').value,
+      region: agentRegion.value,
       username: document.getElementById('new-agent-username').value,
       password: document.getElementById('new-agent-password').value,
     };

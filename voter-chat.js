@@ -6,6 +6,8 @@
   const chat = window.eFeedbackChat;
   const modelEndpoint = window.servicomConfig.modelChatUrl;
   const dialog = get('voter-chat');
+  const region = get('chat-region');
+  for (const name of Object.keys(window.servicomLocations)) region.add(new Option(name, name));
   const input = get('chat-input');
   const notice = get('chat-notice');
   const sessionKey = 'efeedback-last-chat';
@@ -76,7 +78,7 @@
       notice.textContent = 'If anyone is in immediate danger, seek help from local emergency services or nearby security personnel. Do not wait for a chat reply.';
     }
     const newConversation = !reference;
-    thread = await chat.handoff({ reference, priority, messages });
+    thread = await chat.handoff({ reference, priority, messages, region: region.value });
     reference = thread.reference;
     remember(reference);
     if (newConversation) window.eFeedbackReferences.remember(reference, 'Chat');
@@ -289,6 +291,7 @@
     const urgent = entry.category === 'Safety or intimidation' || faq.isUrgent(question);
     if (entry.request_type !== 'Enquiry' && !urgent) return;
     reference = entry.reference;
+    region.value = entry.region || '';
     thread = null;
     messages = [];
     guidance = '';

@@ -27,12 +27,11 @@
 <div class="splash" id="splash" aria-hidden="true"><img class="servicom-emblem" src="servicom-logo.jpeg" alt="Servicom"><strong>e-Feedback</strong><span>Powered by Servicom</span></div>
 <a class="skip-link" href="#mobile-content">Skip to main content</a>
 <header class="mobile-top">
-  <a class="brand" href="mobile.html"><img class="efeedback-mark" src="efeedback-logo.svg" alt="" width="40" height="40"><span>e-Feedback<small>Powered by Servicom</small></span></a>
-  <div class="mobile-actions"><button class="button with-icon" id="install" type="button" hidden><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#download"></use></svg><span>Install app</span></button><button class="button with-icon" id="account" type="button"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#login"></use></svg><span>Log in</span></button></div>
+  <img class="mobile-partner mobile-partner-inec" src="inec-logo.png" alt="INEC" width="269" height="75">
+  <img class="mobile-partner mobile-partner-servicom" src="servicom-logo.jpeg" alt="SERVICOM" width="619" height="495">
 </header>
 <main class="mobile-content" id="mobile-content" tabindex="-1">
   <aside class="feedback-hero" id="feedback-hero">
-    <div class="partner-lockup"><img class="partner-inec" src="inec-logo.png" alt="INEC"><img class="servicom-emblem" src="servicom-logo.jpeg" alt="Servicom"></div>
     <p class="eyebrow">ELECTION FEEDBACK</p>
     <h1>Tell us about your election experience</h1>
     <p>Ask a question, report an issue, or share feedback about an electoral service.</p>
@@ -48,9 +47,10 @@
         <section id="portal-overview">
           <h2 tabindex="-1">Overview</h2>
           <div class="voter-welcome">
-            <div><p class="eyebrow">VOTER SERVICES</p><h3>How can we help?</h3><p>Send feedback about electoral services and follow its progress here.</p></div>
+            <div><p class="eyebrow">VOTER SERVICES</p><h3>Complaints, enquiries and feedback</h3><p>Send feedback about electoral services and follow its progress here.</p></div>
             <button class="button primary with-icon" id="start-feedback" type="button"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#plus"></use></svg><span>Start a submission</span></button>
           </div>
+          <div id="overview-services" class="choice-grid portal-actions"></div>
           <section class="home-panel home-support" aria-labelledby="home-support-title">
             <div class="home-panel-heading"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#agent"></use></svg><h3 id="home-support-title">Need personal help?</h3></div>
             <button class="button quiet with-icon" id="home-agent" type="button" aria-haspopup="dialog" aria-controls="voter-chat">Talk to a human agent</button>
@@ -117,7 +117,7 @@
       <section id="receipt" hidden tabindex="-1">
         <span class="receipt-mark" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#check"></use></svg></span>
         <h2 id="receipt-title">Feedback received</h2>
-        <p>Your reference</p><strong id="reference" class="receipt-reference"></strong>
+        <p id="receipt-confirmation"></p><p>Your reference</p><strong id="reference" class="receipt-reference"></strong>
         <button id="copy-reference" class="button with-icon" type="button"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#copy"></use></svg><span>Copy reference</span></button>
         <p id="copy-reference-result" role="status"></p>
         <button id="track-receipt" class="button with-icon" type="button"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#search"></use></svg><span>Track this report</span></button>
@@ -144,7 +144,14 @@
       </div>
     </section>
   </section>
-  <footer class="voter-footer"><span>e-Feedback · Powered by Servicom</span><a href="https://inecnigeria.org/voters/education?tab=faqs">INEC voter guidance</a></footer>
+  <footer class="voter-footer">
+    <span class="voter-footer-brand"><strong>e-Feedback</strong><small>Powered by Servicom</small></span>
+    <div class="voter-footer-links">
+      <a href="https://inecnigeria.org/voters/education?tab=faqs">INEC voter guidance</a>
+      <button class="button with-icon" id="install" type="button" hidden><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#download"></use></svg><span>Install app</span></button>
+    </div>
+    <button class="button with-icon" id="account" type="button" hidden><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#login"></use></svg><span>Log in</span></button>
+  </footer>
 </main>
 <nav class="voter-dock" id="voter-dock" aria-label="Voter portal" hidden>
   <button class="dock-item" type="button" id="nav-overview" aria-current="page"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#grid"></use></svg><span>Overview</span></button>
@@ -200,6 +207,7 @@
     <label for="chat-input" class="sr-only">Your message</label><textarea id="chat-input" rows="1" maxlength="2000" required placeholder="Type your question or message"></textarea>
     <button type="submit" class="button with-icon primary"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#send"></use></svg><span>Send message</span></button>
   </form>
+  <label class="chat-region">State for agent support <select id="chat-region"><option value="">General support</option></select></label>
   <div class="chat-actions"><button type="button" class="button with-icon" id="request-agent"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#agent"></use></svg><span>Talk to a human agent</span></button><button type="button" class="button with-icon" id="request-urgent"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#alert"></use></svg><span>Urgent issue</span></button><a href="https://www.inecnigeria.org/contact">INEC contact centre</a></div>
 </dialog>
 <noscript><p class="notice">Enable JavaScript to complete an election feedback report.</p></noscript>

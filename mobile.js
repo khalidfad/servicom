@@ -60,7 +60,9 @@ form.addEventListener('submit', async (event) => {
     pending = null;
     form.reset();
     window.dispatchEvent(new Event('servicom-report-saved'));
-    document.getElementById('receipt-title').textContent = submissionUrl ? 'Feedback received' : 'Feedback saved on this device';
+    const subject = { Complaint: 'Complaint', Enquiry: 'Enquiry', Feedback: 'Feedback' }[values.request_type] || 'Submission';
+    document.getElementById('receipt-title').textContent = subject + (submissionUrl ? ' received' : ' saved on this device');
+    document.getElementById('receipt-confirmation').textContent = 'Keep your reference to check progress and read replies.';
     window.eFeedbackReferences.remember(reference, values.request_type);
     document.getElementById('reference').textContent = reference;
     document.getElementById('copy-reference-result').textContent = '';

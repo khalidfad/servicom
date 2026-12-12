@@ -141,3 +141,9 @@
 #agent-account-message { color: #32594b; padding-block: 9px; }
 #agent-account-message:empty { padding: 0; }
 #agent-account-list { padding-inline-start: 20px; overflow-wrap: anywhere; }
+
+.admin-app .state-summary { margin-bottom: 16px; padding: 16px; }
+#state-summary { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.admin-app #sidebar nav a[data-view=complaints],
+.admin-app #sidebar nav a[data-view=enquiries],
+.admin-app #sidebar nav a[data-view=feedback] { padding-inline-start: 22px; }

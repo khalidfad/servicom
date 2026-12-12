@@ -4,6 +4,9 @@ const byId = (id) => document.getElementById(id);
 const pageSize = 6;
 const { entriesUrl, localStorageKey, localStatusKey } = window.servicomConfig;
 const state = { entries: [], mode: '', page: 0, selected: null, loaded: false };
+const typeViews = { complaints: 'Complaint', enquiries: 'Enquiry', feedback: 'Feedback' };
+const stateFilter = document.getElementById('state-filter');
+for (const name of Object.keys(window.servicomLocations)) stateFilter.add(new Option(name, name));
 const queueDateFormat = new Intl.DateTimeFormat('en-NG', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Africa/Lagos' });
 const dateFormat = new Intl.DateTimeFormat('en-NG', { dateStyle: 'medium', timeZone: 'Africa/Lagos' });
 const numberFormat = new Intl.NumberFormat('en-NG');
@@ -66,7 +69,7 @@ async function load(announce = false) {
     if (!Array.isArray(body.entries)) throw new Error('The entry service returned an invalid response.');
     state.mode = entriesUrl ? 'live' : 'local';
     const agentView = state.mode === 'local' && byId('admin-workspace').dataset.staffRole === 'agent';
-    state.entries = agentView ? body.entries.filter((entry) => entry.chat_priority) : body.entries;
+    state.entries = agentView ? body.entries.filter((entry) => entry.chat_priority && (!byId('admin-workspace').dataset.staffRegion || entry.region === byId('admin-workspace').dataset.staffRegion)) : body.entries;
     state.loaded = true;
     byId('connection').dataset.mode = state.mode;
     byId('connection').textContent = state.mode === 'local' ? 'Local storage' : 'Live feed';
@@ -103,6 +106,8 @@ function filteredEntries() {
   const referenceQuery = window.eFeedbackReferences.normalize(query).toLowerCase();
   return state.entries.filter((entry) =>
     (location.hash !== '#agents' || queueRank(entry) > 0) &&
+    (!stateFilter.value || entry.region === stateFilter.value) &&
+    (!typeViews[location.hash.slice(1)] || (entry.request_type || 'Feedback') === typeViews[location.hash.slice(1)]) &&
     (!byId('request-type').value || (entry.request_type || 'Feedback') === byId('request-type').value) &&
     (!byId('status').value || entry.status === byId('status').value) &&
     (!byId('category').value || entry.category === byId('category').value) &&
@@ -123,6 +128,16 @@ function showEntries(status = '', category = '') {
 }
 
 function render() {
+  const byState = new Map();
+  for (const entry of state.entries) {
+    if (entry.region && entry.status !== 'Resolved') byState.set(entry.region, (byState.get(entry.region) || 0) + 1);
+  }
+  byId('state-summary').replaceChildren(...[...byState].sort((a,b) => b[1]-a[1]).slice(0,6).map(([region,count]) => {
+    const button = element('button', region + ' · ' + count, 'button');
+    button.onclick = () => { stateFilter.value = region; showEntries(); };
+    return button;
+  }));
+  if (!byState.size) byId('state-summary').append(element('p', 'No open cases with a state recorded.', 'muted'));
   const counts = categoryCounts();
   const chosenCategory = byId('category').value;
   byId('nav-count').textContent = state.loaded ? numberFormat.format(state.entries.length) : '';
@@ -347,13 +362,19 @@ function setMenu(open) {
 }
 
 function route() {
-  const view = location.hash === '#agents' ? 'agents' : location.hash === '#entries' ? 'entries' : 'overview';
+  const requested = location.hash.slice(1);
+  const view = ['agents', 'entries', ...Object.keys(typeViews)].includes(requested) ? requested : 'overview';
   const copy = {
     overview: ['Overview', 'Monitor polling-place feedback and follow up on issues.', 'Recent feedback', 'Latest submissions from the voter portal.'],
     entries: ['Inbox', 'Search, review and manage election feedback.', 'All entries', 'Complaints, enquiries and feedback from the voter portal.'],
+    complaints: ['Complaints', 'Review issues reported by voters.', 'Complaint register', 'Search by reference, subject or state.'],
+    enquiries: ['Enquiries', 'Review voter questions and replies.', 'Enquiry register', 'Search by reference, subject or state.'],
+    feedback: ['Feedback', 'Review suggestions, compliments and ratings.', 'Feedback register', 'Search by reference, subject or state.'],
     agents: ['Agent queue', 'Review requests for human support and reply to voters.', 'Open conversations', 'Newest requests first. Open a report to reply.'],
   };
   const [title, subtitle, inbox, description] = copy[view];
+  byId('request-type').hidden = Boolean(typeViews[view]);
+  if (typeViews[view]) byId('request-type').value = '';
   byId('title').textContent = title;
   byId('crumb').textContent = title;
   byId('subtitle').textContent = subtitle;
@@ -371,7 +392,7 @@ function route() {
   drawChart();
 }
 
-for (const id of ['search', 'status', 'request-type', 'category']) {
+for (const id of ['search', 'status', 'request-type', 'state-filter', 'category']) {
   byId(id).addEventListener(id === 'search' ? 'input' : 'change', () => { state.page = 0; renderTable(); });
 }
 byId('previous').onclick = () => { state.page--; renderTable(); };
@@ -380,7 +401,7 @@ byId('menu').onclick = () => setMenu(!byId('sidebar').classList.contains('open')
 document.querySelector('nav').addEventListener('click', ({ target }) => {
   const link = target.closest('[data-view]');
   if (!link) return;
-  for (const id of ['search', 'status', 'request-type', 'category']) byId(id).value = '';
+  for (const id of ['search', 'status', 'request-type', 'state-filter', 'category']) byId(id).value = '';
   state.page = 0;
   setMenu(false);
   renderTable();

@@ -308,7 +308,8 @@ el('fill-voter-login').onclick = () => {
   el('profile-password').value = 'Voter2026!';
   el('account-submit').focus();
 };
-el('portal-actions').replaceChildren(...portalActions.map(([icon, title, hint, kind]) =>
+for (const container of ['portal-actions', 'overview-services']) {
+  el(container).replaceChildren(...portalActions.map(([icon, title, hint, kind]) =>
   choiceCard(title, hint, icon, () => {
     if (!kind) {
       el('open-tracking').click();
@@ -318,6 +319,7 @@ el('portal-actions').replaceChildren(...portalActions.map(([icon, title, hint, k
     fields.request_type.value = kind;
     showStep(0);
   })));
+}
 function selectHome(view) {
   homeView = view;
   showStep(-1);
@@ -327,10 +329,7 @@ el('nav-services').onclick = el('start-feedback').onclick = () => selectHome('se
 el('home-track').onclick = () => el('open-tracking').click();
 el('nav-support').onclick = () => el('open-chat').click();
 showStep(-1, false);
-let visited = false;
-try { visited = Boolean(sessionStorage.getItem('servicom-voter-visited')); } catch { /* Show welcome screen. */ }
-if (!profile && !visited) showAccount(false);
-else {
+{
   el('voter-dock').hidden = false;
   document.body.classList.add('has-voter-dock');
 }

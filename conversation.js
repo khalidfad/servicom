@@ -30,8 +30,8 @@ window.eFeedbackChat = (() => {
     return thread;
   }
 
-  async function handoff({ reference, priority, messages }) {
-    if (!local) return request(config.voterChatUrl, reference, { action: 'handoff', priority, messages });
+  async function handoff({ reference, priority, messages, region }) {
+    if (!local) return request(config.voterChatUrl, reference, { action: 'handoff', priority, messages, region });
     const existing = reference && readLocal(reference);
     if (existing) return saveLocal({ ...existing, priority: priority === 'urgent' ? priority : existing.priority });
     const entries = JSON.parse(localStorage.getItem(config.localStorageKey) || '[]');
@@ -40,7 +40,7 @@ window.eFeedbackChat = (() => {
     const thread = { reference: id, priority, requested_at: new Date().toISOString(), messages };
     if (!reference) {
       const first = messages.find((item) => item.role === 'voter');
-      const entry = { id, title: 'Agent conversation', description: first?.text || 'Voter requested a human agent.', request_type: 'Enquiry', category: 'Agent support', status: 'New', submitted_at: thread.requested_at };
+      const entry = { id, title: 'Agent conversation', description: first?.text || 'Voter requested a human agent.', request_type: 'Enquiry', category: 'Agent support', region, status: 'New', submitted_at: thread.requested_at };
       saveLocal(thread);
       try { localStorage.setItem(config.localStorageKey, JSON.stringify([entry, ...entries])); }
       catch (error) { localStorage.removeItem(key(id)); throw error; }
