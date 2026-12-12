@@ -11,6 +11,12 @@
   const local = !submissionUrl && !trackingUrl;
   const references = window.eFeedbackReferences;
   const dateFormat = new Intl.DateTimeFormat('en-NG', { dateStyle: 'medium', timeZone: 'Africa/Lagos' });
+  const typeNames = { CMP: 'Complaint', ENQ: 'Enquiry', FDB: 'Feedback', CHT: 'Support conversation' };
+
+  function trackingTitle(title, type, reference) {
+    return (typeof title === 'string' && title.trim()) || typeNames[reference.slice(0, 3).toUpperCase()] || type || 'Election report';
+  }
+
   let lastReference = '';
   let requestNumber = 0;
 
@@ -57,12 +63,15 @@
         if (index === current) step.setAttribute('aria-current', 'step');
         else step.removeAttribute('aria-current');
       });
+      const reportReference = report.id || reference;
+      get('tracking-report-title').textContent = trackingTitle(report.title, report.request_type, reportReference);
+      get('tracking-reference').textContent = 'Reference ' + reportReference;
       const updated = Date.parse(report.updated_at);
       get('tracking-updated').textContent = Number.isFinite(updated)
         ? 'Updated ' + new Intl.DateTimeFormat('en-NG', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Africa/Lagos' }).format(updated)
         : '';
       get('tracking-reply').textContent = report.reply || 'No reply yet.';
-      get('tracking-chat').dataset.reference = report.id || reference;
+      get('tracking-chat').dataset.reference = reportReference;
       result.hidden = false;
       message.textContent = 'Current status: ' + report.status;
     } catch (error) {
@@ -77,15 +86,15 @@
   function renderRecent() {
     const items = references.recent();
     get('recent-references').hidden = !items.length;
-    get('recent-reference-list').replaceChildren(...items.map(({ id, type, date }) => {
+    get('recent-reference-list').replaceChildren(...items.map(({ id, type, date, title }) => {
       const item = document.createElement('li');
       const button = document.createElement('button');
       button.className = 'button';
       button.type = 'button';
       const label = document.createElement('strong');
-      label.textContent = id;
+      label.textContent = trackingTitle(title, type, id);
       const detail = document.createElement('small');
-      detail.textContent = (type || 'Report') + (Number.isFinite(Date.parse(date)) ? ' · ' + dateFormat.format(new Date(date)) : '');
+      detail.textContent = id + (Number.isFinite(Date.parse(date)) ? ' · ' + dateFormat.format(new Date(date)) : '');
       button.append(label, detail);
       button.onclick = () => {
         code.value = id;

@@ -49,19 +49,24 @@
     <button class="button with-icon" id="manage-agents" type="button" aria-haspopup="dialog" aria-controls="agent-accounts" hidden><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="icons.svg#plus"></use></svg><span>Create agent</span></button>
   </nav>
   <a class="mobile-link" href="mobile.html" target="_blank" rel="noopener"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#external"></use></svg> Open feedback app</a>
-  <button class="button with-icon admin-logout" id="admin-logout" type="button"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#logout"></use></svg><span>Log out</span></button>
   <div class="partner-lockup admin-partners-sidebar"><img class="partner-inec" src="inec-logo.png" alt="Independent National Electoral Commission"><img class="servicom-emblem" src="servicom-logo.jpeg" alt="Servicom"></div>
   <div class="sidebar-footer"><span class="avatar">SC</span><div><strong id="staff-name">Servicom Admin</strong><small id="staff-role">Service desk</small></div></div>
 </aside>
 <main>
-  <header class="top"><div><button id="menu" class="icon" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#menu"></use></svg></button><span>Workspace</span><span class="crumb-divider" aria-hidden="true">/</span><strong id="crumb">Overview</strong></div><div class="top-meta"><span class="connection" id="connection" role="status">Connecting…</span><span class="avatar" aria-hidden="true">SC</span></div></header>
+  <header class="top"><div><button id="menu" class="icon" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#menu"></use></svg></button><span>Workspace</span><span class="crumb-divider" aria-hidden="true">/</span><strong id="crumb">Overview</strong></div><div class="top-meta"><span class="connection" id="connection" role="status">Connecting…</span><div class="staff-account" id="staff-account">
+    <button class="avatar" id="staff-menu-toggle" type="button" aria-label="Account options" aria-expanded="false" aria-controls="staff-menu">SC</button>
+    <div class="staff-menu" id="staff-menu" hidden>
+      <button class="staff-menu-action" id="open-staff-profile" type="button" aria-haspopup="dialog" aria-controls="staff-profile"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#profile"></use></svg>Profile settings</button>
+      <button class="staff-menu-action staff-menu-logout" id="admin-logout" type="button"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#logout"></use></svg><span>Log out</span></button>
+    </div>
+  </div></div></header>
   <div class="content">
     <section class="intro"><div><h1 id="title">Overview</h1><p id="subtitle">Monitor mobile submissions and follow up on service issues.</p></div><button class="button primary" id="export"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#download"></use></svg> Export CSV</button></section>
     <div id="notice" role="status" hidden></div>
     <div id="overview">
       <section class="metrics" id="metrics" aria-label="Submission counts"></section>
       <section class="panels" aria-label="Submission analytics">
-        <article class="panel activity"><div class="panel-head"><div><h2 class="report-panel-title"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#trend"></use></svg>Submission activity</h2><p>Reports received over time</p></div><select id="period" aria-label="Activity period"><option value="7">Last 7 days</option><option value="14">Last 14 days</option><option value="30">Last 30 days</option></select></div><canvas id="chart" role="img" aria-label="Submission activity"></canvas><p class="chart-key"><i></i> Reports received</p></article>
+        <article class="panel activity"><div class="panel-head"><div><h2 class="report-panel-title"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#trend"></use></svg>Submission activity</h2><p>Reports received over time</p></div><select id="period" aria-label="Activity period"><option value="7">Last 7 days</option><option value="14">Last 14 days</option><option value="30">Last 30 days</option></select></div><canvas id="chart" role="img" aria-label="Submission activity"></canvas><div class="chart-legend" id="chart-legend" aria-label="Period totals"></div><details class="chart-data"><summary>View daily totals</summary><div class="table-scroll"><table aria-label="Daily submission counts"><thead><tr><th scope="col">Date</th><th scope="col">Complaints</th><th scope="col">Enquiries</th><th scope="col">Feedback</th><th scope="col">Total</th></tr></thead><tbody id="chart-days"></tbody></table></div></details></article>
         <article class="panel breakdown"><div class="panel-head"><div><h2 class="report-panel-title"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#grid"></use></svg>Feedback by category</h2><p>What voters are reporting</p></div></div><div id="categories"></div><div class="rating-summary" id="rating-summary"></div></article>
       </section>
       <section class="panel state-summary"><h2 class="report-panel-title"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#location"></use></svg>State workload</h2><p class="muted">Open cases by state. Select a state to review its entries.</p><div id="state-summary"></div></section>
@@ -75,6 +80,19 @@
   </div>
 </main>
 </div>
+<dialog id="staff-profile" aria-labelledby="staff-profile-title">
+  <div class="drawer-head">
+    <h2 id="staff-profile-title">Profile settings</h2>
+    <form method="dialog"><button class="icon" type="submit" aria-label="Close profile settings"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#close"></use></svg></button></form>
+  </div>
+  <form id="staff-profile-form">
+    <label for="staff-profile-name">Display name</label>
+    <input id="staff-profile-name" maxlength="80" autocomplete="name" aria-describedby="staff-profile-help">
+    <p class="muted" id="staff-profile-help">Your display name is saved in this browser.</p>
+    <button class="button primary with-icon" type="submit"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#check"></use></svg><span>Save changes</span></button>
+    <p id="staff-profile-status" role="status"></p>
+  </form>
+</dialog>
 <dialog id="detail" aria-labelledby="detail-title">
   <div class="drawer-head"><div><p class="admin-reference" id="detail-id"></p><div id="detail-status"></div></div><button id="close" class="icon" aria-label="Close entry"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#close"></use></svg></button></div>
   <h2 id="detail-title"></h2><p class="muted" id="detail-meta"></p>

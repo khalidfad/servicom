@@ -338,3 +338,6 @@
 }
 .chat-region { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 12px 8px; font-size: .8rem; }
 .chat-region select { min-width: 0; max-width: 100%; }
+
+#tracking-report-title, .tracking-reference { overflow-wrap: anywhere; }
+.tracking-reference { font-size: .85rem; }

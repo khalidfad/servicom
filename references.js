@@ -26,9 +26,9 @@ window.eFeedbackReferences = (() => {
     } catch { return []; }
   }
 
-  function remember(id, type) {
+  function remember(id, type, title) {
     try {
-      const next = [{ id, type, date: new Date().toISOString() }, ...recent().filter((item) => item.id !== id)];
+      const next = [{ id, type, title, date: new Date().toISOString() }, ...recent().filter((item) => item.id !== id)];
       localStorage.setItem(storageKey, JSON.stringify(next.slice(0, 12)));
     } catch { /* The receipt remains available even if storage is disabled. */ }
   }

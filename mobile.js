@@ -63,7 +63,7 @@ form.addEventListener('submit', async (event) => {
     const subject = { Complaint: 'Complaint', Enquiry: 'Enquiry', Feedback: 'Feedback' }[values.request_type] || 'Submission';
     document.getElementById('receipt-title').textContent = subject + (submissionUrl ? ' received' : ' saved on this device');
     document.getElementById('receipt-confirmation').textContent = 'Keep your reference to check progress and read replies.';
-    window.eFeedbackReferences.remember(reference, values.request_type);
+    window.eFeedbackReferences.remember(reference, values.request_type, values.title);
     document.getElementById('reference').textContent = reference;
     document.getElementById('copy-reference-result').textContent = '';
     document.getElementById('track-receipt').dataset.reference = reference;

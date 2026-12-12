@@ -14,15 +14,76 @@ const localAgentsKey = 'efeedback-local-agents';
 const localAdmin = { username: 'admin', role: 'admin' };
 let dashboardLoaded = false;
 
+const account = document.getElementById('staff-account');
+const accountToggle = document.getElementById('staff-menu-toggle');
+const accountMenu = document.getElementById('staff-menu');
+const profileDialog = document.getElementById('staff-profile');
+const profileForm = document.getElementById('staff-profile-form');
+const profileName = document.getElementById('staff-profile-name');
+const profileStatus = document.getElementById('staff-profile-status');
+let profileKey = '';
+let defaultStaffName = 'Servicom Admin';
+
+function setAccountMenu(open) {
+  accountMenu.hidden = !open;
+  accountToggle.setAttribute('aria-expanded', String(open));
+}
+
+function displayStaffName(name) {
+  const initials = name.trim().split(/\s+/).slice(0, 2)
+    .map((word) => Array.from(word)[0]).join('').toUpperCase();
+  document.getElementById('staff-name').textContent = name;
+  accountToggle.textContent = initials || 'SC';
+  accountToggle.setAttribute('aria-label', 'Account options for ' + name);
+}
+
+accountToggle.addEventListener('click', () => setAccountMenu(accountMenu.hidden));
+document.addEventListener('click', (event) => {
+  if (!accountMenu.hidden && !account.contains(event.target)) setAccountMenu(false);
+});
+account.addEventListener('focusout', (event) => {
+  if (event.relatedTarget && !account.contains(event.relatedTarget)) setAccountMenu(false);
+});
+account.addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape' || accountMenu.hidden) return;
+  event.preventDefault();
+  accountToggle.focus();
+  setAccountMenu(false);
+});
+document.getElementById('open-staff-profile').addEventListener('click', () => {
+  setAccountMenu(false);
+  profileStatus.textContent = '';
+  try { profileName.value = localStorage.getItem(profileKey) || ''; }
+  catch { profileName.value = ''; }
+  profileDialog.showModal();
+});
+profileDialog.addEventListener('close', () => accountToggle.focus());
+profileForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const name = profileName.value.trim();
+  try {
+    if (name) localStorage.setItem(profileKey, name);
+    else localStorage.removeItem(profileKey);
+    displayStaffName(name || defaultStaffName);
+    profileDialog.close();
+  } catch {
+    profileStatus.textContent = 'Could not save your display name in this browser.';
+  }
+});
+
 function openWorkspace(staff = null) {
   workspace.dataset.staffRole = staff?.role || '';
   workspace.dataset.staffRegion = staff?.region || '';
   if (staff?.role === 'agent') location.hash = 'agents';
   if (staff) {
-    document.getElementById('staff-name').textContent = staff.username;
     document.getElementById('staff-role').textContent = staff.role === 'admin' ? 'Administrator' : 'Support agent';
     document.getElementById('manage-agents').hidden = staff.role !== 'admin';
   }
+  defaultStaffName = staff?.username || 'Servicom Admin';
+  profileKey = 'efeedback-staff-display-name:' + defaultStaffName;
+  try { profileName.value = localStorage.getItem(profileKey) || ''; }
+  catch { profileName.value = ''; }
+  displayStaffName(profileName.value || defaultStaffName);
   adminSignin.hidden = true;
   workspace.hidden = false;
   if (!dashboardLoaded) {

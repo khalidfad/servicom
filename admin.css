@@ -48,18 +48,71 @@
 .admin-app nav b:empty { display: none; }
 .admin-app .mobile-link { display: flex; align-items: center; gap: 10px; margin: 12px 0 4px; color: #32594b; }
 .admin-app .mobile-link:hover { background: #eaf2ec; }
-.admin-app .admin-logout { color: #365747; background: #f4f7f4; border-color: var(--line); }
-.admin-app .admin-logout:hover { background: #eaf2ec; }
 .admin-app .sidebar-footer { border-color: var(--line); }
 .admin-app .sidebar-footer small { color: #53685e; }
 .admin-app .avatar { color: #1f5544; background: #e8f1ea; }
-.admin-app .top { padding-block: 12px; }
+.admin-app .top { padding-block: 12px; border-bottom: 0; }
 .admin-app .top-meta { gap: 12px; }
-.admin-app .top .avatar { color: #1f5544; }
+.admin-app .staff-account { position: relative; flex: 0 0 auto; }
+.staff-account .avatar {
+  width: 42px;
+  height: 42px;
+  border: 0;
+  font: inherit;
+  font-weight: 800;
+}
+.staff-account .avatar:is(:hover,[aria-expanded=true]) { background: #d2e9dc; }
+.staff-menu {
+  position: absolute;
+  z-index: 4;
+  inset: calc(100% + 8px) 0 auto auto;
+  width: 190px;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 12px 30px #17392a21;
+}
+.staff-menu-action {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+}
+.staff-menu-action:hover { background: #edf5f0; }
+.staff-menu .staff-menu-logout, .staff-menu .staff-menu-logout span { color: #9a2829; }
+.staff-menu .staff-menu-logout:hover { background: #fce8e8; }
+.admin-app #staff-profile {
+  inset: 0;
+  width: min(440px, calc(100% - 28px));
+  height: auto;
+  max-height: calc(100% - 28px);
+  margin: auto;
+  border-radius: 16px;
+  animation: none;
+}
+#staff-profile-name {
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font: inherit;
+}
+#staff-profile-status:empty { display: none; }
 .admin-app .top .connection { background: #e8f2eb; color: #255742 !important; }
 .admin-app .top .connection[data-mode=offline] { background: #fff0dd; color: #884614 !important; }
 .admin-app .content { padding-top: 28px; }
 .admin-app .intro { margin-bottom: 22px; }
+.admin-app #title:focus { outline: none; }
 .admin-app .intro h1 { font-size: clamp(1.85rem, 3.4vw, 2.45rem); font-weight: 800; line-height: 1.12; letter-spacing: -.045em; }
 .admin-app .primary { background: #225e49; border-color: #225e49; }
 .admin-app .primary:hover:not(:disabled) { background: #194735; }
@@ -84,8 +137,16 @@
 @media (max-width: 650px) {
   .admin-app .panels { grid-template-columns: minmax(0, 1fr); }
 }
-.admin-app .activity canvas { height: 204px; }
-.admin-app .chart-key i { background: #2e735b; }
+.admin-app .activity canvas { height: clamp(200px, 25vw, 290px); }
+.chart-legend { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-block: 8px 14px; }
+.chart-legend span { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: .8rem; }
+.chart-legend i { width: 9px; height: 9px; border-radius: 3px; }
+.chart-legend strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+.chart-data { border-top: 1px solid var(--line); padding-top: 10px; }
+.chart-data summary { width: fit-content; cursor: pointer; color: #225e49; font-size: .85rem; font-weight: 700; }
+.chart-data .table-scroll { max-height: 240px; margin-top: 10px; }
+.chart-data table { min-width: 0; width: 100%; font-variant-numeric: tabular-nums; }
+.chart-data :is(th, td) { padding: 8px; white-space: nowrap; }
 .admin-app .rating-summary strong { color: #245a47; }
 .admin-app .inbox .panel-head { align-items: center; }
 .admin-app .inbox .filters { margin-top: 2px; }
@@ -108,7 +169,6 @@
 @media (max-width: 790px) {
   .admin-app .shell > #sidebar { width: 225px; }
   .admin-app .top { padding-block: 10px; }
-  .admin-app .top-meta .avatar { display: none; }
 }
 
 .admin-app .sidebar-footer { margin-top: 0; }

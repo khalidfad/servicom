@@ -250,62 +250,106 @@ function renderTable() {
   byId('export').disabled = !entries.length;
 }
 
+const chartSeries = [
+  { type: 'Complaint', label: 'Complaints', color: '#bc5a3d' },
+  { type: 'Enquiry', label: 'Enquiries', color: '#3766a5' },
+  { type: 'Feedback', label: 'Feedback', color: '#257653' },
+];
+const chartDateOptions = { timeZone: 'Africa/Lagos' };
+const chartDayKey = new Intl.DateTimeFormat('en-CA', { ...chartDateOptions, dateStyle: 'short' });
+const chartDayLabel = new Intl.DateTimeFormat('en-NG', { ...chartDateOptions, month: 'short', day: 'numeric' });
+const sum = (numbers) => numbers.reduce((total, count) => total + count, 0);
+
 function drawChart() {
   const chart = byId('chart');
   const width = chart.clientWidth;
-  if (!width) return;
   const height = chart.clientHeight;
+  if (!width || !height) return;
+  const span = Number(byId('period').value);
+  const dates = new Map();
+  const now = Date.now();
+  for (let offset = span - 1; offset >= 0; offset--) {
+    const date = new Date(now - offset * 86400000);
+    dates.set(chartDayKey.format(date), { label: chartDayLabel.format(date), counts: [0, 0, 0] });
+  }
+  for (const entry of state.entries) {
+    const timestamp = new Date(entry.submitted_at);
+    if (!Number.isFinite(timestamp.getTime())) continue;
+    const day = dates.get(chartDayKey.format(timestamp));
+    if (!day) continue;
+    const series = chartSeries.findIndex(({ type }) => type === entry.request_type);
+    day.counts[series < 0 ? chartSeries.length - 1 : series]++;
+  }
+  const days = [...dates.values()];
+  const legend = chartSeries.map(({ color, label }, index) => {
+    const total = sum(days.map(({ counts }) => counts[index]));
+    const item = element('span');
+    const marker = element('i');
+    marker.style.backgroundColor = color;
+    marker.setAttribute('aria-hidden', 'true');
+    item.append(marker, label, element('strong', numberFormat.format(total)));
+    return item;
+  });
+  byId('chart-legend').replaceChildren(...legend);
+  byId('chart-days').replaceChildren(...[...days].reverse().map(({ label, counts }) => {
+    const row = element('tr');
+    const date = element('th', label);
+    date.scope = 'row';
+    row.append(date, ...[...counts, sum(counts)].map((count) => element('td', numberFormat.format(count))));
+    return row;
+  }));
+  const total = sum(days.map(({ counts }) => sum(counts)));
+  chart.setAttribute('aria-label', total
+    ? numberFormat.format(total) + ' submissions in the last ' + span + ' days. Expand View daily totals for the breakdown.'
+    : 'No submissions in the last ' + span + ' days.');
+
   const dpr = window.devicePixelRatio || 1;
   chart.width = Math.round(width * dpr);
   chart.height = Math.round(height * dpr);
   const ctx = chart.getContext('2d');
+  if (!ctx) return;
   ctx.scale(dpr, dpr);
-  const span = Number(byId('period').value);
-  const dayKey = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Lagos', dateStyle: 'short' });
-  const labelFormat = new Intl.DateTimeFormat('en-NG', { month: 'short', day: 'numeric', timeZone: 'Africa/Lagos' });
-  const counts = new Map();
-  for (const entry of state.entries) {
-    const day = dayKey.format(new Date(entry.submitted_at));
-    counts.set(day, (counts.get(day) || 0) + 1);
-  }
-  const days = Array.from({ length: span }, (_, index) => {
-    const date = new Date(Date.now() - (span - 1 - index) * 86400000);
-    return [labelFormat.format(date), counts.get(dayKey.format(date)) || 0];
-  });
-  chart.setAttribute('aria-label', 'Daily submissions. ' + days.map(([day, total]) => day + ': ' + total).join(', '));
-  const max = Math.max(4, Math.ceil(Math.max(...days.map(([, count]) => count)) / 4) * 4);
-  ctx.font = '12px system-ui';
-  const left = Math.max(24, ctx.measureText(String(max)).width + 8);
-  const floor = height - 27;
-  const top = 10;
-  const plotWidth = width - left - 8;
+  ctx.font = '12px Manrope, system-ui, sans-serif';
+  const max = Math.max(4, Math.ceil(Math.max(...days.map(({ counts }) => sum(counts))) / 4) * 4);
+  const left = Math.max(28, ctx.measureText(numberFormat.format(max)).width + 12);
+  const floor = height - 29;
+  const top = 14;
+  const plotWidth = width - left - 10;
+  if (plotWidth <= 0) return;
   const step = plotWidth / span;
+  const barWidth = Math.min(34, step * .68);
+  const labelInterval = Math.ceil(56 / step);
   for (let tick = 0; tick <= 4; tick++) {
     const y = floor - (floor - top) * tick / 4;
-    ctx.strokeStyle = '#e2eae6';
+    ctx.strokeStyle = '#dfe9e3';
     ctx.beginPath();
     ctx.moveTo(left, y);
-    ctx.lineTo(width - 8, y);
+    ctx.lineTo(width - 10, y);
     ctx.stroke();
-    ctx.fillStyle = '#55657a';
-    ctx.fillText(String(max * tick / 4), 0, y + 4);
+    ctx.fillStyle = '#50645b';
+    ctx.fillText(numberFormat.format(max * tick / 4), 0, y + 4);
   }
-  const gradient = ctx.createLinearGradient(0, top, 0, floor);
-  gradient.addColorStop(0, '#225f4b');
-  gradient.addColorStop(1, '#9dcebb');
-  const labelInterval = Math.ceil(65 / step);
-  days.forEach(([label, count], index) => {
+  days.forEach(({ label, counts }, index) => {
     const center = left + step * (index + .5);
-    const barWidth = Math.min(29, step * .63);
-    const barHeight = (floor - top) * count / max;
-    ctx.fillStyle = gradient;
-    if (barHeight) ctx.fillRect(center - barWidth / 2, floor - barHeight, barWidth, barHeight);
+    let stackTop = floor;
+    counts.forEach((count, series) => {
+      if (!count) return;
+      const barHeight = (floor - top) * count / max;
+      stackTop -= barHeight;
+      ctx.fillStyle = chartSeries[series].color;
+      ctx.fillRect(center - barWidth / 2, stackTop, barWidth, barHeight);
+    });
     if (index % labelInterval === 0) {
       ctx.textAlign = 'center';
-      ctx.fillStyle = '#55657a';
+      ctx.fillStyle = '#50645b';
       ctx.fillText(label, Math.min(width - 24, Math.max(24, center)), floor + 20);
     }
   });
+  if (!total) {
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#50645b';
+    ctx.fillText(state.loaded ? 'No submissions in this period' : 'Loading submissions…', left + plotWidth / 2, (floor + top) / 2);
+  }
 }
 
 function openEntry(entry) {
