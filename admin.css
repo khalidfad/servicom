@@ -1,10 +1,28 @@
+@font-face {
+  font-family: Manrope;
+  src: url("manrope-latin-ext.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+@font-face {
+  font-family: Manrope;
+  src: url("manrope-latin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+
 .admin-app {
-  --ink: #1a3029;
+  --ink: #1b2b26;
   --muted: #50645b;
   --line: #dce7e0;
-  --bg: #f4f7f4;
+  --bg: #f5f7f6;
   --teal: #215d49;
-  --shadow: 0 2px 8px #17392a07;
+  --shadow: 0 2px 6px #17392a06;
+  font-family: Manrope, system-ui, sans-serif;
 }
 
 .admin-app .shell {
@@ -14,21 +32,21 @@
 .admin-app .shell > #sidebar {
   background: #fff;
   border-right: 1px solid var(--line);
-  color: #3d5349;
-  padding: 22px 14px 18px;
+  color: #344a41;
+  padding: 24px 16px 18px;
 }
 
-.admin-app .brand { color: #193f31; gap: 10px; margin: 0 7px 37px; }
+.admin-app .brand { color: #193f31; gap: 10px; margin: 0 4px 28px; }
 .admin-app .brand small { color: #526a60; font-size: .61rem; letter-spacing: .09em; }
 .admin-app .mark { background: #245f4b; color: #fff; width: 39px; height: 39px; }
-.admin-app .nav-label { color: #51645b; margin-bottom: 8px; }
-.admin-app nav a { min-height: 43px; font-weight: 650; }
-.admin-app nav a[aria-current=page] { background: #225e49; color: #fff; }
+.admin-app .nav-label { color: #52635b; margin: 15px 10px 6px; font-size: .68rem; }
+.admin-app nav a { min-height: 41px; margin-bottom: 3px; padding-inline: 10px; font-weight: 700; }
+.admin-app nav a[aria-current=page] { background: #e3f1e9; color: #174c37; }
 .admin-app nav a:hover:not([aria-current=page]) { background: #eaf2ec; color: #1c503c; }
 .admin-app nav b { background: #eaf1eb; color: #325748; }
-.admin-app nav a[aria-current=page] b { background: #ffffff26; color: #fff; }
+.admin-app nav a[aria-current=page] b { background: #cde6d7; color: #174c37; }
 .admin-app nav b:empty { display: none; }
-.admin-app .mobile-link { margin: 15px 0 4px; color: #32594b; }
+.admin-app .mobile-link { display: flex; align-items: center; gap: 10px; margin: 12px 0 4px; color: #32594b; }
 .admin-app .mobile-link:hover { background: #eaf2ec; }
 .admin-app .admin-logout { color: #365747; background: #f4f7f4; border-color: var(--line); }
 .admin-app .admin-logout:hover { background: #eaf2ec; }
@@ -40,27 +58,41 @@
 .admin-app .top .avatar { color: #1f5544; }
 .admin-app .top .connection { background: #e8f2eb; color: #255742 !important; }
 .admin-app .top .connection[data-mode=offline] { background: #fff0dd; color: #884614 !important; }
-.admin-app .content { padding-top: 24px; }
-.admin-app .intro { margin-bottom: 19px; }
-.admin-app .intro h1 { font-size: clamp(1.85rem, 3.4vw, 2.45rem); }
+.admin-app .content { padding-top: 28px; }
+.admin-app .intro { margin-bottom: 22px; }
+.admin-app .intro h1 { font-size: clamp(1.85rem, 3.4vw, 2.45rem); font-weight: 800; line-height: 1.12; letter-spacing: -.045em; }
 .admin-app .primary { background: #225e49; border-color: #225e49; }
 .admin-app .primary:hover:not(:disabled) { background: #194735; }
 .admin-app .metrics { gap: 12px; }
-.admin-app .metric { min-height: 109px; padding: 12px 14px; border-radius: 12px; }
+.admin-app .metric { min-height: 142px; padding: 15px; border-radius: 16px; }
 .admin-app .metric:hover { border-color: #75a38c; }
-.admin-app .metric-head { justify-content: flex-start; }
-.admin-app .metric-head i { order: -1; width: 27px; height: 27px; color: #225e49; background: #e9f2eb; }
-.admin-app .metric strong { color: #245a47; }
-.admin-app .panel { border-radius: 12px; }
-.admin-app .activity canvas { height: 160px; }
+.admin-app .metric-head { justify-content: space-between; gap: 6px; }
+.admin-app .metric-head i { flex: 0 0 32px; width: 32px; height: 32px; color: #225e49; background: #e9f2eb; }
+.admin-app .metric strong { margin-block: 8px 2px; font-size: clamp(1.65rem, 3vw, 2.2rem); line-height: 1; font-variant-numeric: tabular-nums; }
+.admin-app .panel { border-radius: 16px; }
+.admin-app .report-panel-title { display: flex; align-items: center; gap: 8px; }
+.admin-app .report-panel-title .ui-icon { color: #26664d; }
+.admin-app #sidebar .ui-icon { flex: 0 0 19px; width: 19px; height: 19px; }
+.admin-app :focus-visible { outline: 2px solid #297b56; outline-offset: 3px; }
+.admin-app .top .connection { white-space: nowrap; }
+@media (max-width: 420px) {
+  .admin-app .top > div:first-child > span { display: none; }
+}
+@media (max-width: 960px) {
+  .admin-app .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 650px) {
+  .admin-app .panels { grid-template-columns: minmax(0, 1fr); }
+}
+.admin-app .activity canvas { height: 204px; }
 .admin-app .chart-key i { background: #2e735b; }
 .admin-app .rating-summary strong { color: #245a47; }
 .admin-app .inbox .panel-head { align-items: center; }
 .admin-app .inbox .filters { margin-top: 2px; }
-.admin-app th { background: #eff4ef; color: #40584b; }
+.admin-app th { background: #f2f6f3; color: #40584b; }
 .admin-app td { border-color: #e7eee8; }
 .admin-app tbody tr:hover { background: #f6f9f6; }
-.admin-app .tag { border-radius: 6px; }
+.admin-app .tag { border-radius: 20px; }
 .admin-app #detail { border-left: 1px solid var(--line); }
 .admin-app #detail .drawer-head { position: sticky; top: -24px; z-index: 1; padding-block: 9px; background: white; }
 .admin-app .signin-brand { background: radial-gradient(circle at 88% 5%, #387961 0, transparent 49%), linear-gradient(145deg, #225c49, #112c28); }
@@ -144,6 +176,3 @@
 
 .admin-app .state-summary { margin-bottom: 16px; padding: 16px; }
 #state-summary { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-.admin-app #sidebar nav a[data-view=complaints],
-.admin-app #sidebar nav a[data-view=enquiries],
-.admin-app #sidebar nav a[data-view=feedback] { padding-inline-start: 22px; }
