@@ -156,7 +156,7 @@ function showStep(next, focus = true) {
   }
   if (focus) {
     const activeScreen = step < 0 ? el(homeView === 'overview' ? 'portal-overview' : 'portal-services') : screens.get(step);
-    activeScreen.querySelector('h2').focus({ preventScroll: true });
+    activeScreen.querySelector('h1, h2').focus({ preventScroll: true });
     if (step < 0) window.scrollTo({ top: 0 });
     else el('progress').scrollIntoView({ block: 'start' });
   }
@@ -194,7 +194,6 @@ function accountButton(id, icon, label) {
 function showAccount(signUp) {
   signingUp = signUp;
   el('mobile-content').classList.add('voter-signin');
-  el('feedback-hero').hidden = true;
   el('voter-signin-brand').hidden = false;
   el('voter-sample').hidden = signUp;
   el('progress').hidden = true;
@@ -218,7 +217,6 @@ function showAccount(signUp) {
 function closeAccount() {
   el('account-form').reset();
   el('mobile-content').classList.remove('voter-signin');
-  el('feedback-hero').hidden = false;
   el('voter-signin-brand').hidden = true;
   try { sessionStorage.setItem('servicom-voter-visited', '1'); } catch { /* The current tab still works. */ }
   el('account-screen').hidden = true;
@@ -230,7 +228,7 @@ function closeAccount() {
   if (showingReceipt) el('receipt').focus();
   else if (step < 0) {
     const panel = el(homeView === 'overview' ? 'portal-overview' : 'portal-services');
-    panel.querySelector('h2').focus({ preventScroll: true });
+    panel.querySelector('h1, h2').focus({ preventScroll: true });
     window.scrollTo({ top: 0 });
   } else screens.get(step).querySelector('h2').focus();
 }
@@ -325,7 +323,7 @@ function selectHome(view) {
   showStep(-1);
 }
 el('nav-overview').onclick = () => selectHome('overview');
-el('nav-services').onclick = el('start-feedback').onclick = () => selectHome('services');
+el('nav-services').onclick = () => selectHome('services');
 el('home-track').onclick = () => el('open-tracking').click();
 el('nav-support').onclick = () => el('open-chat').click();
 showStep(-1, false);

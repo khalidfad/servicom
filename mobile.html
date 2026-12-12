@@ -31,12 +31,6 @@
   <img class="mobile-partner mobile-partner-servicom" src="servicom-logo.jpeg" alt="SERVICOM" width="619" height="495">
 </header>
 <main class="mobile-content" id="mobile-content" tabindex="-1">
-  <aside class="feedback-hero" id="feedback-hero">
-    <p class="eyebrow">ELECTION FEEDBACK</p>
-    <h1>Tell us about your election experience</h1>
-    <p>Ask a question, report an issue, or share feedback about an electoral service.</p>
-    <div class="privacy-note"><h2>Before you submit</h2><p>Leave out voter ID numbers, ballot choices and other people’s personal details.</p></div>
-  </aside>
   <aside class="signin-brand voter-signin-brand" id="voter-signin-brand" hidden>
     <div><p class="eyebrow">ELECTION FEEDBACK</p><h1>Share what happened at your polling place.</h1><p>Report an issue, suggest an improvement, or recognize helpful service.</p></div>
   </aside>
@@ -45,10 +39,9 @@
     <div id="report-flow">
       <section class="screen" data-step="-1">
         <section id="portal-overview">
-          <h2 tabindex="-1">Overview</h2>
           <div class="voter-welcome">
-            <div><p class="eyebrow">VOTER SERVICES</p><h3>Complaints, enquiries and feedback</h3><p>Send feedback about electoral services and follow its progress here.</p></div>
-            <button class="button primary with-icon" id="start-feedback" type="button"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#plus"></use></svg><span>Start a submission</span></button>
+            <h1 tabindex="-1">Election feedback</h1>
+            <p>Report a problem, ask a question, or tell us how we can improve.</p>
           </div>
           <div id="overview-services" class="choice-grid portal-actions"></div>
           <section class="home-panel home-support" aria-labelledby="home-support-title">
@@ -97,7 +90,8 @@
       <label for="title">Subject</label>
       <input id="title" name="title" maxlength="160" required placeholder="Summarize your feedback">
       <label for="description">Details</label>
-      <textarea id="description" name="description" rows="4" maxlength="3000" required placeholder="Describe what happened and when"></textarea>
+      <p class="form-hint muted" id="report-privacy">Leave out voter ID numbers, ballot choices and other people’s personal details.</p>
+      <textarea id="description" name="description" aria-describedby="report-privacy" rows="4" maxlength="3000" required placeholder="Describe what happened and when"></textarea>
       <label for="reporter">Your name <span class="muted">(optional)</span></label>
       <input id="reporter" name="reporter" maxlength="120" autocomplete="name">
       <fieldset class="rating"><legend>How was your experience? <span class="muted">(optional)</span></legend>
@@ -154,7 +148,7 @@
   </footer>
 </main>
 <nav class="voter-dock" id="voter-dock" aria-label="Voter portal" hidden>
-  <button class="dock-item" type="button" id="nav-overview" aria-current="page"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#grid"></use></svg><span>Overview</span></button>
+  <button class="dock-item" type="button" id="nav-overview" aria-current="page"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#grid"></use></svg><span>Home</span></button>
   <button class="dock-item" type="button" id="nav-services"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#file"></use></svg><span>Feedback</span></button>
   <button class="dock-item" type="button" id="open-tracking" aria-label="Track report" aria-haspopup="dialog" aria-controls="tracking" aria-expanded="false"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#search"></use></svg><span>Track</span></button>
   <button class="dock-item" type="button" id="nav-support" aria-haspopup="dialog" aria-controls="voter-chat" aria-expanded="false"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#chat"></use></svg><span>Support</span></button>
