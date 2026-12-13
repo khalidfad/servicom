@@ -5,36 +5,22 @@ const screens = new Map([...document.querySelectorAll('[data-step]')].map((scree
 const progressMarkers = [...document.querySelectorAll('.steps i')];
 const fields = el('submission').elements;
 const locationData = window.servicomLocations;
+for (const state of Object.keys(locationData)) el('complaint-state').add(new Option(state, state));
 const stepNames = ['Report type', 'State or territory', 'Local government', 'Report details'];
-const categories = [
-  ['clock', 'Queues and delays', 'Waiting times or late opening'],
-  ['location', 'Accessibility', 'Access or support for voters'],
-  ['file', 'Accreditation and equipment', 'Accreditation checks or device issues'],
-  ['agent', 'Staff conduct', 'Treatment by election personnel'],
-  ['alert', 'Safety or intimidation', 'Threats or unsafe conditions'],
-  ['file', 'Voting materials', 'Missing or insufficient materials'],
-  ['info', 'Voter information', 'Signs, directions or instructions'],
-  ['more', 'Other', 'Anything else you observed'],
-];
 const categoryGroups = {
-  Complaint: categories,
   Enquiry: [
     ['location', 'Registration and voter cards', 'Registration, collection or transfers'],
     ['file', 'Polling-unit information', 'Find out where to vote'],
     ['info', 'Voting process', 'Ask about procedures or accessibility'],
     ['more', 'Other', 'Ask another electoral service question'],
   ],
-  Feedback: [
-    ['star', 'Compliment', 'Something that went well'],
-    ['plus', 'Suggestion', 'An idea to improve the process'],
-    ['location', 'Overall experience', 'Share how the service felt'],
-  ],
+
 };
 const portalActions = [
   ['alert', 'Submit a complaint', 'Report a problem with electoral services.', 'Complaint'],
   ['chat', 'Make an enquiry', 'Ask a question and receive guidance.', 'Enquiry'],
   ['search', 'Track complaints', 'Check a submission’s progress and read replies.', ''],
-  ['star', 'Give feedback', 'Rate a service or suggest an improvement.', 'Feedback'],
+  ['star', 'Give feedback', 'Tell Servicom about your experience.', 'Feedback'],
 ];
 let step = -1;
 let homeView = 'overview';
@@ -111,24 +97,7 @@ function renderHome() {
   el('nav-overview').toggleAttribute('aria-current', overview);
   el('nav-services').toggleAttribute('aria-current', !overview);
   (overview ? el('nav-overview') : el('nav-services')).setAttribute('aria-current', 'page');
-  if (!overview) return;
-  const history = window.eFeedbackReferences.recent().slice(0, 3);
-  el('home-recent-empty').hidden = history.length > 0;
-  el('home-recent').replaceChildren(...history.map(({ id, type }) => {
-    const row = document.createElement('li');
-    const button = document.createElement('button');
-    button.type = 'button';
-    const text = document.createElement('span');
-    const label = document.createElement('strong');
-    const code = document.createElement('small');
-    label.textContent = type || 'Report';
-    code.textContent = id;
-    text.append(label, code);
-    button.append(text, window.eFeedbackIcon('next'));
-    button.onclick = () => window.dispatchEvent(new CustomEvent('efeedback-track-reference', { detail: id }));
-    row.append(button);
-    return row;
-  }));
+
 }
 
 function showStep(next, focus = true) {
@@ -137,8 +106,8 @@ function showStep(next, focus = true) {
   el('receipt').hidden = true;
   screens.forEach((screen, index) => { screen.hidden = index !== step; });
   progressMarkers.forEach((marker, index) => { marker.classList.toggle('active', index <= step); });
-  el('progress').hidden = step < 0;
-  el('step-label').textContent = 'Step ' + (step + 1) + ' of 4 · ' + stepNames[step];
+  el('progress').hidden = step < 0 || step >= 4;
+  el('step-label').textContent = stepNames[step] ? 'Step ' + (step + 1) + ' of 4 · ' + stepNames[step] : '';
   el('step-back').hidden = step < 0;
   if (step < 0) renderHome();
   if (step === 0) {
@@ -158,7 +127,7 @@ function showStep(next, focus = true) {
     const activeScreen = step < 0 ? el(homeView === 'overview' ? 'portal-overview' : 'portal-services') : screens.get(step);
     activeScreen.querySelector('h1, h2').focus({ preventScroll: true });
     if (step < 0) window.scrollTo({ top: 0 });
-    else el('progress').scrollIntoView({ block: 'start' });
+    else (step >= 4 ? activeScreen : el('progress')).scrollIntoView({ block: 'start' });
   }
 }
 
@@ -169,7 +138,7 @@ el('skip-state').onclick = () => {
   fields.region.value = '';
   selectArea('');
 };
-el('step-back').onclick = () => showStep(step === 3 && !fields.region.value ? 1 : step - 1);
+el('step-back').onclick = () => showStep(step >= 4 ? -1 : step === 3 && !fields.region.value ? 1 : step - 1);
 window.addEventListener('servicom-report-saved', () => {
   showingReceipt = true;
   screens.get(step).hidden = true;
@@ -223,7 +192,7 @@ function closeAccount() {
   el('voter-dock').hidden = false;
   document.body.classList.add('has-voter-dock');
   el('report-flow').hidden = false;
-  el('progress').hidden = showingReceipt || step < 0;
+  el('progress').hidden = showingReceipt || step < 0 || step >= 4;
   accountButton('account', profile ? 'logout' : 'login', profile ? 'Log out' : 'Log in');
   if (showingReceipt) el('receipt').focus();
   else if (step < 0) {
@@ -306,29 +275,52 @@ el('fill-voter-login').onclick = () => {
   el('profile-password').value = 'Voter2026!';
   el('account-submit').focus();
 };
-for (const container of ['portal-actions', 'overview-services']) {
-  el(container).replaceChildren(...portalActions.map(([icon, title, hint, kind]) =>
+el('portal-actions').replaceChildren(...portalActions.map(([icon, title, hint, kind]) =>
   choiceCard(title, hint, icon, () => {
     if (!kind) {
       el('open-tracking').click();
+      return;
+    }
+    if (kind === 'Feedback' || kind === 'Complaint') {
+      showStep(kind === 'Feedback' ? 4 : 5);
       return;
     }
     if (fields.request_type.value !== kind) fields.category.value = '';
     fields.request_type.value = kind;
     showStep(0);
   })));
-}
+el('home-complaint').onclick = () => showStep(5);
+el('home-feedback').onclick = () => showStep(4);
 function selectHome(view) {
   homeView = view;
   showStep(-1);
 }
 el('nav-overview').onclick = () => selectHome('overview');
 el('nav-services').onclick = () => selectHome('services');
-el('home-track').onclick = () => el('open-tracking').click();
 el('nav-support').onclick = () => el('open-chat').click();
 showStep(-1, false);
 {
   el('voter-dock').hidden = false;
   document.body.classList.add('has-voter-dock');
 }
-window.setTimeout(() => { el('splash').hidden = true; }, 650);
+const welcome = el('voter-welcome');
+const photoButtons = [...welcome.querySelectorAll('button[data-photo]')];
+for (const button of photoButtons) {
+  button.addEventListener('click', () => {
+    welcome.dataset.photo = button.dataset.photo;
+    for (const photoButton of photoButtons) {
+      photoButton.setAttribute('aria-pressed', String(photoButton === button));
+    }
+  });
+}
+el('open-welcome').addEventListener('click', () => welcome.showModal());
+let welcomeSeen = false;
+try { welcomeSeen = sessionStorage.getItem('servicom-welcome-seen') === '1'; }
+catch { /* The welcome screen remains available without storage. */ }
+welcome.addEventListener('close', () => {
+  try { sessionStorage.setItem('servicom-welcome-seen', '1'); }
+  catch { /* Returning to the portal still works. */ }
+  if (!welcomeSeen) el('mobile-content').focus();
+  welcomeSeen = true;
+});
+if (!welcomeSeen) welcome.showModal();

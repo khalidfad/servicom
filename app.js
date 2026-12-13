@@ -69,7 +69,7 @@ async function load(announce = false) {
     if (!Array.isArray(body.entries)) throw new Error('The entry service returned an invalid response.');
     state.mode = entriesUrl ? 'live' : 'local';
     const agentView = state.mode === 'local' && byId('admin-workspace').dataset.staffRole === 'agent';
-    state.entries = agentView ? body.entries.filter((entry) => entry.chat_priority && (!byId('admin-workspace').dataset.staffRegion || entry.region === byId('admin-workspace').dataset.staffRegion)) : body.entries;
+    state.entries = agentView ? body.entries.filter((entry) => entry.chat_priority && ((entry.chat_region ?? entry.region ?? '') === byId('admin-workspace').dataset.staffRegion)) : body.entries;
     state.loaded = true;
     byId('connection').dataset.mode = state.mode;
     byId('connection').textContent = state.mode === 'local' ? 'Local storage' : 'Live feed';
@@ -106,7 +106,7 @@ function filteredEntries() {
   const referenceQuery = window.eFeedbackReferences.normalize(query).toLowerCase();
   return state.entries.filter((entry) =>
     (location.hash !== '#agents' || queueRank(entry) > 0) &&
-    (!stateFilter.value || entry.region === stateFilter.value) &&
+    (!stateFilter.value || (location.hash === '#agents' ? (entry.chat_region ?? entry.region) : entry.region) === stateFilter.value) &&
     (!typeViews[location.hash.slice(1)] || (entry.request_type || 'Feedback') === typeViews[location.hash.slice(1)]) &&
     (!byId('request-type').value || (entry.request_type || 'Feedback') === byId('request-type').value) &&
     (!byId('status').value || entry.status === byId('status').value) &&
@@ -130,14 +130,17 @@ function showEntries(status = '', category = '') {
 function render() {
   const byState = new Map();
   for (const entry of state.entries) {
-    if (entry.region && entry.status !== 'Resolved') byState.set(entry.region, (byState.get(entry.region) || 0) + 1);
+    if (!entry.region) continue;
+    const totals = byState.get(entry.region) || { open: 0, resolved: 0 };
+    totals[entry.status === 'Resolved' ? 'resolved' : 'open']++;
+    byState.set(entry.region, totals);
   }
-  byId('state-summary').replaceChildren(...[...byState].sort((a,b) => b[1]-a[1]).slice(0,6).map(([region,count]) => {
-    const button = element('button', region + ' · ' + count, 'button');
+  byId('state-summary').replaceChildren(...[...byState].sort((a, b) => b[1].open - a[1].open || a[0].localeCompare(b[0])).map(([region, { open, resolved }]) => {
+    const button = element('button', region + ' · ' + open + ' open · ' + resolved + ' resolved', 'button');
     button.onclick = () => { stateFilter.value = region; showEntries(); };
     return button;
   }));
-  if (!byState.size) byId('state-summary').append(element('p', 'No open cases with a state recorded.', 'muted'));
+  if (!byState.size) byId('state-summary').append(element('p', 'No cases with a state recorded.', 'muted'));
   const counts = categoryCounts();
   const chosenCategory = byId('category').value;
   byId('nav-count').textContent = state.loaded ? numberFormat.format(state.entries.length) : '';
@@ -361,12 +364,16 @@ function openEntry(entry) {
   byId('detail-fields').replaceChildren(...[
     ['Request type', entry.request_type || 'Feedback'],
     ['Submitted by', entry.reporter || 'Anonymous'],
+    ...(entry.phone ? [['Phone number', entry.phone]] : []),
+    ...(entry.email ? [['Email', entry.email]] : []),
+    ...(entry.vin ? [['Voter Identification Number', entry.vin]] : []),
     ['State or region', entry.region || '—'],
+    ...(entry.chat_region ? [['Assigned chat state', entry.chat_region]] : []),
     ['Local area', entry.local_area || '—'],
     ['Polling unit', entry.polling_unit || '—'],
     ['Experience rating', entry.rating ? entry.rating + ' / 5' : '—'],
     ...(entry.department ? [['Department', entry.department]] : []),
-    ['Description', entry.description],
+    ...(entry.description ? [['Description', entry.description]] : []),
   ].flatMap(([label, value]) => [element('dt', label), element('dd', value)]));
   byId('new-status').value = entry.status;
   byId('public-reply').value = entry.reply || '';
@@ -406,6 +413,9 @@ function setMenu(open) {
 }
 
 function route() {
+  if (byId('admin-workspace').dataset.staffRole === 'agent' && location.hash !== '#agents') {
+    history.replaceState(null, '', '#agents');
+  }
   const requested = location.hash.slice(1);
   const view = ['agents', 'entries', ...Object.keys(typeViews)].includes(requested) ? requested : 'overview';
   const copy = {

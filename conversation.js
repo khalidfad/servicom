@@ -37,7 +37,7 @@ window.eFeedbackChat = (() => {
     const entries = JSON.parse(localStorage.getItem(config.localStorageKey) || '[]');
     const id = reference || window.eFeedbackReferences.create('Chat');
     if (reference && !entries.some((entry) => entry.id === reference)) throw new Error('This reference is unavailable in this browser.');
-    const thread = { reference: id, priority, requested_at: new Date().toISOString(), messages };
+    const thread = { reference: id, priority, requested_at: new Date().toISOString(), region: region || entries.find((entry) => entry.id === reference)?.region || '', messages };
     if (!reference) {
       const first = messages.find((item) => item.role === 'voter');
       const entry = { id, title: 'Agent conversation', description: first?.text || 'Voter requested a human agent.', request_type: 'Enquiry', category: 'Agent support', region, status: 'New', submitted_at: thread.requested_at };
@@ -95,7 +95,7 @@ window.eFeedbackChat = (() => {
     if (!local) return null;
     try {
       const thread = readLocal(reference);
-      return thread ? { chat_priority: thread.priority, chat_requested_at: thread.requested_at } : null;
+      return thread ? { chat_priority: thread.priority, chat_requested_at: thread.requested_at, chat_region: thread.region } : null;
     } catch { return null; }
   }
 

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>e-Feedback · Servicom Admin</title>
-<link rel="icon" href="efeedback-logo.svg" type="image/svg+xml">
+<link rel="icon" href="inec-logo.png" type="image/png">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="admin.css">
 <script src="config.js" defer></script>
@@ -30,20 +30,20 @@
       <button class="button with-icon primary" type="submit"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#login"></use></svg><span>Log in</span></button>
       <p class="signin-error" id="admin-login-error" role="alert"></p>
     </form>
-    <div class="sample-login" id="staff-sample"><div><strong>Sample admin account</strong><p>Username <code>admin</code><br>Password <code>Admin2026!</code></p></div><button class="button with-icon" id="fill-admin-login" type="button"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#copy"></use></svg><span>Fill details</span></button></div>
+    <div class="sample-login" id="staff-sample"><div><strong>Sample super admin account</strong><p>Username <code>admin</code><br>Password <code>Admin2026!</code></p></div><button class="button with-icon" id="fill-admin-login" type="button"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#copy"></use></svg><span>Fill details</span></button></div>
   </section>
 </main>
 <div class="shell" id="admin-workspace" hidden>
 <aside id="sidebar">
   <a class="brand" href="#overview"><img class="efeedback-mark" src="efeedback-logo.svg" alt="" width="40" height="40"><span>e-Feedback<small>POWERED BY SERVICOM</small></span></a>
   <nav aria-label="Workspace">
-    <span class="nav-label">Workspace</span>
-    <a href="#overview" data-view="overview"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#grid"></use></svg> Overview</a>
-    <a href="#entries" data-view="entries"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#inbox"></use></svg> Inbox <b id="nav-count"></b></a>
-    <span class="nav-label">Submissions</span>
-    <a href="#complaints" data-view="complaints"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#alert"></use></svg> Complaints</a>
-    <a href="#enquiries" data-view="enquiries"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#question"></use></svg> Enquiries</a>
-    <a href="#feedback" data-view="feedback"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#chat"></use></svg> Feedback</a>
+    <span class="nav-label" data-super-admin>Workspace</span>
+    <a href="#overview" data-view="overview" data-super-admin><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#grid"></use></svg> Overview</a>
+    <a href="#entries" data-view="entries" data-super-admin><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#inbox"></use></svg> Inbox <b id="nav-count"></b></a>
+    <span class="nav-label" data-super-admin>Submissions</span>
+    <a href="#complaints" data-view="complaints" data-super-admin><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#alert"></use></svg> Complaints</a>
+    <a href="#enquiries" data-view="enquiries" data-super-admin><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#question"></use></svg> Enquiries</a>
+    <a href="#feedback" data-view="feedback" data-super-admin><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#chat"></use></svg> Feedback</a>
     <span class="nav-label">Support</span>
     <a href="#agents" data-view="agents"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#agent"></use></svg> Agent queue <b id="agent-count"></b></a>
     <button class="button with-icon" id="manage-agents" type="button" aria-haspopup="dialog" aria-controls="agent-accounts" hidden><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="icons.svg#plus"></use></svg><span>Create agent</span></button>
@@ -61,7 +61,7 @@
     </div>
   </div></div></header>
   <div class="content">
-    <section class="intro"><div><h1 id="title">Overview</h1><p id="subtitle">Monitor mobile submissions and follow up on service issues.</p></div><button class="button primary" id="export"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#download"></use></svg> Export CSV</button></section>
+    <section class="intro"><div><h1 id="title">Overview</h1><p id="subtitle">Monitor mobile submissions and follow up on service issues.</p></div><button class="button primary" id="export" data-super-admin><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#download"></use></svg> Export CSV</button></section>
     <div id="notice" role="status" hidden></div>
     <div id="overview">
       <section class="metrics" id="metrics" aria-label="Submission counts"></section>
@@ -69,7 +69,7 @@
         <article class="panel activity"><div class="panel-head"><div><h2 class="report-panel-title"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#trend"></use></svg>Submission activity</h2><p>Reports received over time</p></div><select id="period" aria-label="Activity period"><option value="7">Last 7 days</option><option value="14">Last 14 days</option><option value="30">Last 30 days</option></select></div><canvas id="chart" role="img" aria-label="Submission activity"></canvas><div class="chart-legend" id="chart-legend" aria-label="Period totals"></div><details class="chart-data"><summary>View daily totals</summary><div class="table-scroll"><table aria-label="Daily submission counts"><thead><tr><th scope="col">Date</th><th scope="col">Complaints</th><th scope="col">Enquiries</th><th scope="col">Feedback</th><th scope="col">Total</th></tr></thead><tbody id="chart-days"></tbody></table></div></details></article>
         <article class="panel breakdown"><div class="panel-head"><div><h2 class="report-panel-title"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#grid"></use></svg>Feedback by category</h2><p>What voters are reporting</p></div></div><div id="categories"></div><div class="rating-summary" id="rating-summary"></div></article>
       </section>
-      <section class="panel state-summary"><h2 class="report-panel-title"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#location"></use></svg>State workload</h2><p class="muted">Open cases by state. Select a state to review its entries.</p><div id="state-summary"></div></section>
+      <section class="panel state-summary"><h2 class="report-panel-title"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#location"></use></svg>State workload</h2><p class="muted">Compare open and resolved cases by state. Select a state to review its entries.</p><div id="state-summary"></div></section>
     </div>
     <section class="panel inbox" id="inbox" aria-labelledby="inbox-title">
       <div class="panel-head"><div><h2 id="inbox-title">Recent feedback</h2><p id="inbox-description">Latest submissions from the voter portal.</p></div><button class="button" id="refresh"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#refresh"></use></svg> Refresh</button></div>
@@ -111,11 +111,17 @@
   <form id="create-agent-form">
     <label for="new-agent-name">Name</label><input id="new-agent-name" required maxlength="100" autocomplete="off">
     <label for="new-agent-username">Username</label><input id="new-agent-username" required minlength="3" maxlength="40" pattern="[A-Za-z0-9][A-Za-z0-9._\-]{2,39}" autocomplete="off">
-    <label for="new-agent-region">Assigned state</label><select id="new-agent-region"><option value="">All states and general support</option></select><label for="new-agent-password">Password</label><input id="new-agent-password" type="password" required minlength="12" maxlength="128" autocomplete="new-password" aria-describedby="agent-password-hint">
+    <label for="new-agent-region">Assigned state</label><select id="new-agent-region"><option value="">General support (no assigned state)</option></select><label for="new-agent-password">Password</label><input id="new-agent-password" type="password" required minlength="12" maxlength="128" autocomplete="new-password" aria-describedby="agent-password-hint">
     <p class="muted" id="agent-password-hint">Use at least 12 characters.</p>
     <button class="button primary with-icon" type="submit"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#plus"></use></svg><span>Create agent account</span></button>
   </form>
   <p id="agent-account-message" role="status"></p>
+  <form id="create-support-state">
+    <label for="support-state">Add a state to the support directory</label>
+    <select id="support-state" required><option value="">Select a state</option></select>
+    <button class="button" type="submit">Add state</button>
+    <p id="support-states" class="muted" aria-live="polite"></p>
+  </form>
   <h3>Existing agents</h3><ul id="agent-account-list"></ul>
 </dialog>
 <div id="toast" role="status"></div>

@@ -10,6 +10,7 @@
   for (const name of Object.keys(window.servicomLocations)) region.add(new Option(name, name));
   const input = get('chat-input');
   const notice = get('chat-notice');
+  const agentUpdate = get('chat-agent-update');
   const sessionKey = 'efeedback-last-chat';
   let reference = '';
   let thread = null;
@@ -20,7 +21,44 @@
   let guidance = '';
   let faqDraft = [];
   let recent = '';
+  let refreshing = false;
+  let unread = 0;
+  const seenKey = 'efeedback-agent-replies-seen';
+  let seen = {};
   try { recent = sessionStorage.getItem(sessionKey) || ''; } catch { /* Continue without a saved agent chat. */ }
+
+  try { seen = JSON.parse(sessionStorage.getItem(seenKey) || '{}') || {}; }
+  catch { /* Unread counts still work on this page. */ }
+
+  function showUnread(count) {
+    unread = count;
+    const badge = get('chat-unread');
+    badge.hidden = !count;
+    badge.textContent = count > 99 ? '99+' : String(count);
+    get('open-chat').setAttribute('aria-label', count ? 'Open chat, ' + count + ' unread agent replies' : 'Ask for help');
+    get('chat-reply-alert').hidden = !count;
+    const status = get('chat-reply-status');
+    const text = count ? (count === 1 ? 'New message from your Servicom agent.' : count + ' new messages from your Servicom agent.') : '';
+    if (status.textContent !== text) status.textContent = text;
+  }
+
+  function observeReplies(conversation) {
+    if (conversation.reference !== recent) return;
+    const count = conversation.messages.filter(({ role }) => role === 'agent').length;
+    const newReplies = Math.max(0, count - (seen[conversation.reference] || 0));
+    if (dialog.open && !document.hidden && reference === conversation.reference && thread) {
+      if (newReplies) {
+        agentUpdate.hidden = false;
+        agentUpdate.textContent = 'New message from your Servicom agent';
+      }
+      seen[conversation.reference] = count;
+      try { sessionStorage.setItem(seenKey, JSON.stringify(seen)); }
+      catch { /* The in-memory count still works. */ }
+      showUnread(0);
+    } else {
+      showUnread(newReplies);
+    }
+  }
 
   const welcome = chat.message('assistant', 'Hi, I’m the e-Feedback assistant. What can I help you with?');
 
@@ -40,9 +78,11 @@
       const scroll = get('support-scroll');
       if (messages.length || thread || awaitingAnswer) scroll.scrollTop = scroll.scrollHeight;
     }
+    if (thread?.region) region.value = thread.region;
+    region.disabled = Boolean(thread);
     const hasAgent = thread?.messages.some((item) => item.role === 'agent');
     get('chat-mode').textContent = thread
-      ? (hasAgent ? 'Conversation with Servicom' : 'Waiting for an agent') + ' · ' + thread.reference
+      ? (hasAgent ? 'Conversation with Servicom' : 'Waiting for an agent') + (thread.region ? ' · ' + thread.region : '') + ' · ' + thread.reference
       : modelEndpoint
         ? 'AI voter support. Please leave personal details out of your message.'
         : 'Automatic answers from INEC FAQs. Ask for a human at any time.';
@@ -51,10 +91,12 @@
     get('resume-agent').hidden = !recent;
     get('resume-agent').setAttribute('aria-pressed', String(Boolean(thread)));
     get('show-faq').setAttribute('aria-pressed', String(!thread));
+    if (thread) observeReplies(thread);
     input.placeholder = thread ? 'Message your human agent' : 'Ask a question about voting';
   }
 
   function remember(id) {
+    if (recent !== id) showUnread(0);
     recent = id;
     try { sessionStorage.setItem(sessionKey, id); } catch { /* The open conversation still works. */ }
   }
@@ -84,7 +126,7 @@
     if (newConversation) window.eFeedbackReferences.remember(reference, 'Chat');
     const queued = chat.local
       ? 'Agent request saved. Chat is available in the admin tab of this browser.'
-      : 'Your request is in the agent queue.';
+      : thread.region ? 'Your request is in the ' + thread.region + ' coordinator queue.' : 'Your request is in the general support queue.';
     notice.textContent = priority === 'urgent' ? notice.textContent + ' ' + queued : queued;
   }
 
@@ -169,6 +211,7 @@
   function open(id = '') {
     if (busy) return;
     if (id !== reference) {
+      agentUpdate.hidden = true;
       reference = id;
       thread = null;
       messages = id ? [] : faqDraft;
@@ -186,6 +229,7 @@
       if (thread) remember(thread.reference);
       else if (id === recent) {
         recent = '';
+        showUnread(0);
         try { sessionStorage.removeItem(sessionKey); } catch { /* Current tab still works. */ }
         notice.textContent = 'The previous agent conversation is unavailable. You can ask the FAQ assistant here.';
       }
@@ -227,10 +271,21 @@
   }
 
   dialog.addEventListener('close', () => {
+    agentUpdate.hidden = true;
     get('nav-support').setAttribute('aria-expanded', 'false');
     dismissTip();
   });
-  get('open-chat').onclick = launchFaq;
+  function replyToAgent() {
+    if (!recent || busy) return;
+    open(recent);
+    if (dialog.open) input.focus();
+  }
+  get('view-agent-reply').onclick = replyToAgent;
+  get('open-chat').onclick = () => {
+    if (unread && recent) replyToAgent();
+    else if (thread && reference) open(reference);
+    else launchFaq();
+  };
   get('chat-nudge-action').onclick = launchFaq;
   get('chat-nudge-dismiss').onclick = dismissTip;
   get('show-faq').onclick = openFaq;
@@ -240,20 +295,54 @@
     open(event.currentTarget.dataset.reference);
   };
   get('close-chat').onclick = () => dialog.close();
-  get('request-agent').onclick = get('agent-suggestion-button').onclick = () => run(() => escalate('normal'));
+  get('agent-suggestion-button').onclick = () => run(() => escalate('normal'));
+  get('request-agent').onclick = () => {
+    if (!region.value) {
+      notice.textContent = 'Select your state to request a state coordinator.';
+      region.focus();
+      return;
+    }
+    run(() => escalate('normal'));
+  };
   get('home-agent').onclick = () => {
     if (busy) return;
     launchFaq();
+    region.value = '';
+    notice.textContent = 'Select your state, then choose Connect to state agent.';
+    region.focus();
+  };
+  get('receipt-agent').onclick = () => {
+    const button = get('receipt-agent');
+    open(button.dataset.reference);
+    region.value = button.dataset.region || '';
+  };
+  const complaintChats = new Map();
+  get('complaint-agent').onclick = () => {
+    if (busy) return;
+    const state = get('complaint-state');
+    const selectedState = state.value;
+    const error = get('complaint-form-error');
+    if (!selectedState) {
+      error.textContent = 'Select your state to talk to your assigned coordinator.';
+      state.focus();
+      return;
+    }
+    error.textContent = '';
+    const previous = complaintChats.get(selectedState);
+    if (previous) {
+      open(previous);
+      return;
+    }
+    dismissTip();
+    reference = '';
+    thread = null;
+    messages = [];
+    guidance = '';
+    open();
+    region.value = selectedState;
     run(async () => {
-      if (recent) {
-        const existing = await chat.read(recent, 'voter');
-        if (existing) {
-          reference = existing.reference;
-          thread = existing;
-          return;
-        }
-      }
       await escalate('normal');
+      complaintChats.set(selectedState, reference);
     });
   };
   get('request-urgent').onclick = () => run(() => escalate('urgent'));
@@ -268,6 +357,7 @@
     const text = input.value.trim();
     if (!text || busy) return;
     input.value = '';
+    agentUpdate.hidden = true;
     run(async () => {
       try { await submit(text); }
       catch (error) {
@@ -277,16 +367,40 @@
     });
   };
 
-  function refresh() {
-    if (!dialog.open || !thread || busy) return;
-    run(async () => { thread = await chat.read(reference, 'voter') || thread; });
+  async function refresh() {
+    if (!recent || busy || refreshing) return;
+    const id = recent;
+    refreshing = true;
+    try {
+      const latest = await chat.read(id, 'voter');
+      if (!latest || id !== recent || busy) return;
+      if (reference === id && thread) {
+        if (latest.messages.length < thread.messages.length) return;
+        thread = latest;
+        render();
+      } else {
+        observeReplies(latest);
+      }
+    } catch {
+      // Keep the current conversation and retry on the next refresh.
+    } finally {
+      refreshing = false;
+    }
   }
-  if (!chat.local) setInterval(refresh, 4000);
+  if (!chat.local) setInterval(refresh, 2000);
   window.addEventListener('storage', (event) => {
-    if (event.key === chat.prefix + reference.toUpperCase()) refresh();
+    if (recent && event.key === chat.prefix + recent.toUpperCase()) refresh();
   });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) refresh();
+  });
+  refresh();
   window.addEventListener('efeedback-submitted', (event) => {
     const entry = event.detail;
+    const receiptAgent = get('receipt-agent');
+    receiptAgent.hidden = entry.request_type !== 'Complaint';
+    receiptAgent.dataset.reference = entry.reference;
+    receiptAgent.dataset.region = entry.region || '';
     const question = entry.title + '\n' + entry.description;
     const urgent = entry.category === 'Safety or intimidation' || faq.isUrgent(question);
     if (entry.request_type !== 'Enquiry' && !urgent) return;

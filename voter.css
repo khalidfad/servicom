@@ -183,30 +183,6 @@
 }
 .voter-welcome p { max-width: 36ch; margin: 0; color: #e0ede5; }
 .form-hint { margin: 0; font-size: .875rem; }
-.home-panel {
-  padding: 16px;
-  border: 1px solid #dce5df;
-  border-radius: 14px;
-  background: #fff;
-}
-.home-panel-heading { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
-.home-panel-heading .ui-icon { color: #007345; }
-.home-panel-heading h3 { font-size: 1rem; margin: 0; }
-#home-recent { list-style: none; margin: 0; padding: 0; }
-#home-recent button {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  width: 100%;
-  border: 0;
-  background: #fff;
-  border-bottom: 1px solid #e4ece7;
-  padding: 8px 0;
-  text-align: left;
-}
-#home-recent button:hover { background: #f4faf6; }
-#home-recent small { display: block; color: #4d625a; overflow-wrap: anywhere; }
 .has-voter-dock {
   --dock-inset: calc(12px + env(safe-area-inset-bottom, 0px));
   --dock-height: 66px;
@@ -271,17 +247,6 @@
   .election-app .mobile-top { min-height: 60px; padding-block: 8px; }
 }
 
-.home-support {
-  margin-bottom: 14px;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-}
-.home-support .home-panel-heading { margin: 0; }
-.home-support .button { margin: 0; }
-
 #voter-chat #close-chat {
   display: grid;
   place-items: center;
@@ -307,37 +272,139 @@
 }
 .agent-suggestion .button { margin-top: 7px; }
 
-#overview-services { margin: 0 0 16px; }
-#overview-services .choice-card {
+.home-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.home-action {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
   min-height: 108px;
-  padding: 14px;
-  border-color: transparent;
+  padding: 12px 4px;
+  border: 0;
+  border-radius: 16px;
+  background: #dfeee5;
+  color: #143b2d;
+  font: inherit;
+  font-weight: 800;
+}
+.home-action:nth-child(2) { background: #e4edf9; color: #234382; }
+.home-action .ui-icon { width: 26px; height: 26px; }
+.home-action:hover { box-shadow: inset 0 0 0 1px currentColor; }
+#home-agent {
+  width: 100%;
+  min-height: 50px;
+  justify-content: center;
+  margin-top: 10px;
   background: #fff;
-  color: #10372c;
-  transition: border-color .18s ease;
-}
-#overview-services .choice-card:hover { border-color: #007345; }
-#overview-services .choice-icon { background: #e8f2eb; color: #165b42; }
-#overview-services .choice-card:nth-child(2) .choice-icon { background: #e7effa; color: #234382; }
-@media (max-width: 580px) {
-  #overview-services { grid-template-columns: minmax(0, 1fr); gap: 6px; }
-  #overview-services .choice-card {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    grid-template-rows: auto auto;
-    align-content: center;
-    align-items: center;
-    column-gap: 12px;
-    row-gap: 2px;
-    min-height: 68px;
-  }
-  #overview-services .choice-icon { grid-row: 1 / 3; margin: 0; }
-}
-@media (prefers-reduced-motion: reduce) {
-  #overview-services .choice-card { transition: none; }
+  color: #165b42;
 }
 .chat-region { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 12px 8px; font-size: .8rem; }
 .chat-region select { min-width: 0; max-width: 100%; }
 
 #tracking-report-title, .tracking-reference { overflow-wrap: anywhere; }
 .tracking-reference { font-size: .85rem; }
+
+.election-app .welcome-screen {
+  --welcome-photo: url("welcome-ballot.jpeg");
+  --welcome-position: 58% center;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: max(18px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right))
+    max(18px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+  border: 0;
+  color: #fff;
+  background: linear-gradient(0deg, #071b16 0%, #071b16e8 25%, #071b164a 65%, #071b161a 100%),
+    var(--welcome-photo) var(--welcome-position) / cover no-repeat #10372c;
+  background-attachment: local, local;
+  animation: none;
+}
+.welcome-screen[open] { display: flex; flex-direction: column; justify-content: space-between; gap: 32px; }
+.welcome-screen[data-photo="1"] { --welcome-photo: url("welcome-polling.jpeg"); --welcome-position: 61% center; }
+.welcome-screen[data-photo="2"] { --welcome-photo: url("welcome-vote.jpeg"); --welcome-position: 44% center; }
+.welcome-screen[data-photo="3"] { --welcome-photo: url("welcome-election-day.jpeg"); --welcome-position: 53% center; }
+.welcome-logos { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.welcome-logos img { width: min(144px, 48%); height: auto; padding: 7px; border-radius: 9px; background: #fff; }
+.welcome-logos img:last-child { width: 72px; }
+.welcome-copy { width: min(100%, 960px); margin-inline: auto; padding-block: 12px 4px; }
+.welcome-copy h1 { font-size: clamp(2.4rem, 8vw, 5.25rem); line-height: 1; letter-spacing: -.055em; }
+.welcome-copy p { max-width: 36ch; margin: 12px 0 20px; color: #eff8f2; }
+.welcome-copy form { display: block; margin: 0; }
+.welcome-copy .button { min-height: 48px; }
+.welcome-photos { display: flex; gap: 4px; margin-top: 8px; }
+.welcome-photos button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+}
+.welcome-photos button::before {
+  content: '';
+  width: 12px;
+  height: 12px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+}
+.welcome-photos button[aria-pressed="true"]::before { background: #fff; }
+.election-app .welcome-screen :focus-visible { outline-color: #fff; }
+
+#feedback-text, #complaint-text {
+  width: 100%;
+  min-height: 220px;
+  padding: 16px;
+  border-radius: 10px;
+  font-size: 1rem;
+  resize: vertical;
+}
+#feedback-contact-error { color: #a82121; }
+#feedback-contact-error:empty { display: none; }
+
+.chat-unread {
+  position: absolute;
+  top: -5px;
+  right: -4px;
+  min-width: 23px;
+  padding: 3px 5px;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  background: #a62730;
+  color: #fff;
+  font-size: .75rem;
+  line-height: 1;
+  text-align: center;
+}
+.chat-reply-alert {
+  position: fixed;
+  z-index: 4;
+  right: 16px;
+  bottom: calc(var(--dock-inset, 12px) + var(--dock-height, 66px) + 79px);
+  width: min(270px, calc(100vw - 32px));
+  padding: 13px;
+  border: 1px solid #cfe2d7;
+  border-radius: 15px;
+  background: #fff;
+  color: #183e2f;
+  box-shadow: 0 8px 25px #102c2626;
+}
+.chat-reply-alert p { margin: 0 0 6px; font-weight: 700; }
+.chat-reply-alert .button { min-height: 44px; }
+body:has(.chat-reply-alert:not([hidden])) .chat-nudge { display: none; }
+
+#complaint-form { max-width: 480px; }
+#complaint-form-error { color: #a82121; }
+#complaint-form-error:empty { display: none; }
+
+.chat-agent-update {
+  margin: 8px 12px 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #e5f3eb;
+  color: #174c37;
+  font-size: .85rem;
+  font-weight: 700;
+}

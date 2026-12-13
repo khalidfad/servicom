@@ -76,8 +76,11 @@ function openWorkspace(staff = null) {
   workspace.dataset.staffRegion = staff?.region || '';
   if (staff?.role === 'agent') location.hash = 'agents';
   if (staff) {
-    document.getElementById('staff-role').textContent = staff.role === 'admin' ? 'Administrator' : 'Support agent';
+    document.getElementById('staff-role').textContent = staff.role === 'admin' ? 'Super Admin' : 'State Coordinator';
     document.getElementById('manage-agents').hidden = staff.role !== 'admin';
+    for (const item of workspace.querySelectorAll('[data-super-admin]')) {
+      item.hidden = staff.role !== 'admin';
+    }
   }
   defaultStaffName = staff?.username || 'Servicom Admin';
   profileKey = 'efeedback-staff-display-name:' + defaultStaffName;
@@ -209,14 +212,59 @@ const agentForm = document.getElementById('create-agent-form');
 const agentRegion = document.getElementById('new-agent-region');
 for (const name of Object.keys(window.servicomLocations)) agentRegion.add(new Option(name, name));
 
+const supportState = document.getElementById('support-state');
+const supportStatesKey = 'efeedback-support-states';
+for (const name of Object.keys(window.servicomLocations)) supportState.add(new Option(name, name));
+
+async function showSupportStates() {
+  const states = isLocal ? JSON.parse(localStorage.getItem(supportStatesKey) || '[]') : (await staffRequest('/states')).states;
+  document.getElementById('support-states').textContent = states.length ? states.join(', ') : 'No states added yet.';
+}
+
+document.getElementById('create-support-state').onsubmit = async (event) => {
+  event.preventDefault();
+  const name = supportState.value;
+  try {
+    if (isLocal) {
+      const states = JSON.parse(localStorage.getItem(supportStatesKey) || '[]');
+      localStorage.setItem(supportStatesKey, JSON.stringify([...new Set([...states, name])].sort()));
+    } else await staffRequest('/states', 'POST', { name });
+    await showSupportStates();
+    agentMessage.textContent = name + ' added to the support directory.';
+  } catch (error) { agentMessage.textContent = error.message; }
+};
+
 async function showAgents() {
   const agents = isLocal ? localAgents() : (await staffRequest('/agents')).agents;
-  const list = agents.length ? agents.map(({ name, username, region }) => name + ' · ' + username + ' · ' + (region || 'All states')) : ['No agent accounts yet.'];
-  agentList.replaceChildren(...list.map((text) => {
+  agentList.replaceChildren(...agents.map(({ name, username, region }) => {
     const item = document.createElement('li');
-    item.textContent = text;
+    const select = agentRegion.cloneNode(true);
+    select.removeAttribute('id');
+    select.setAttribute('aria-label', 'Assigned state for ' + username);
+    select.value = region || '';
+    select.onchange = async () => {
+      select.disabled = true;
+      try {
+        if (isLocal) {
+          const updated = localAgents().map((agent) => agent.username === username ? { ...agent, region: select.value } : agent);
+          localStorage.setItem(localAgentsKey, JSON.stringify(updated));
+        } else await staffRequest('/agents', 'PATCH', { username, region: select.value });
+        agentMessage.textContent = 'State assignment updated for ' + username + '.';
+        await showAgents();
+      } catch (error) {
+        select.value = region || '';
+        agentMessage.textContent = error.message;
+      } finally { select.disabled = false; }
+    };
+    item.append(document.createTextNode(name + ' · ' + username + ' '), select);
     return item;
   }));
+  if (!agents.length) {
+    const item = document.createElement('li');
+    item.textContent = 'No agent accounts yet.';
+    agentList.append(item);
+  }
+  await showSupportStates();
 }
 
 document.getElementById('manage-agents').onclick = async () => {
