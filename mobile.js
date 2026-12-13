@@ -4,6 +4,31 @@ const receipt = document.getElementById('receipt');
 const pendingByForm = new WeakMap();
 const { submissionUrl, localStorageKey } = window.servicomConfig;
 
+const callingCodes = window.eFeedbackCallingCodes;
+const countryNames = new Intl.DisplayNames(['en-NG'], { type: 'region' });
+const countries = Object.entries(callingCodes).map(([country, [code]]) => ({
+  country, label: countryNames.of(country) + ' (+' + code + ')',
+})).sort((a, b) => a.label.localeCompare(b.label, 'en'));
+
+for (const select of document.querySelectorAll('select[name="phone_country"]')) {
+  for (const { country, label } of countries) {
+    if (country !== 'NG') select.add(new Option(label, country));
+  }
+}
+
+function internationalPhone(value, country) {
+  if (!/^\+?[0-9(). -]+$/.test(value)) return '';
+  const digits = value.replace(/\D/g, '');
+  let number = digits;
+  if (!value.startsWith('+')) {
+    const [code, dropLeadingZero] = callingCodes[country] || callingCodes.NG;
+    if (!(country === 'NG' && /^234\d{10}$/.test(digits))) {
+      number = code + (dropLeadingZero ? digits.replace(/^0/, '') : digits);
+    }
+  }
+  return /^[1-9]\d{7,14}$/.test(number) ? '+' + number : '';
+}
+
 function updateConnection() {
   document.getElementById('mobile-mode').textContent = !submissionUrl
     ? 'Feedback stays in this browser.'
@@ -28,12 +53,13 @@ async function submitReport(event) {
       errorMessage.textContent = complaint ? 'Complete the complaint fields.' : 'Enter your feedback.';
       return;
     }
-    const digits = values.phone.replace(/\D/g, '');
-    if (!/^\+?[0-9(). -]+$/.test(values.phone) ||
-        !(values.phone.startsWith('+') ? /^[1-9]\d{7,14}$/.test(digits) : /^(?:0\d{10}|234\d{10})$/.test(digits))) {
-      errorMessage.textContent = 'Enter a Nigerian phone number or an international number beginning with +.';
+    const phone = internationalPhone(values.phone, values.phone_country);
+    if (!phone) {
+      errorMessage.textContent = 'Select a country code and enter a valid phone number.';
       return;
     }
+    values.phone = phone;
+    delete values.phone_country;
     values.title = complaint ? 'Election complaint' : 'Election feedback';
     values.category = values.request_type;
   } else if (!values.title || !values.description || !values.category) {

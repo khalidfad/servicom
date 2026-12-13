@@ -305,22 +305,69 @@ showStep(-1, false);
 }
 const welcome = el('voter-welcome');
 const photoButtons = [...welcome.querySelectorAll('button[data-photo]')];
-for (const button of photoButtons) {
-  button.addEventListener('click', () => {
-    welcome.dataset.photo = button.dataset.photo;
-    for (const photoButton of photoButtons) {
-      photoButton.setAttribute('aria-pressed', String(photoButton === button));
-    }
-  });
+let photoIndex = 0;
+const autoplayButton = el('welcome-autoplay');
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+let autoplay = !reducedMotion.matches;
+let photoTimer;
+
+function scheduleWelcomePhoto() {
+  window.clearTimeout(photoTimer);
+  if (!welcome.open || !autoplay || document.hidden) return;
+  photoTimer = window.setTimeout(() => {
+    showWelcomePhoto(photoIndex + 1, false);
+    scheduleWelcomePhoto();
+  }, 5000);
 }
-el('open-welcome').addEventListener('click', () => welcome.showModal());
+
+function setWelcomeAutoplay(enabled) {
+  autoplay = enabled;
+  autoplayButton.textContent = enabled ? 'Pause slideshow' : 'Play slideshow';
+  scheduleWelcomePhoto();
+}
+
+function openWelcome() {
+  welcome.showModal();
+  setWelcomeAutoplay(autoplay);
+}
+
+autoplayButton.onclick = () => setWelcomeAutoplay(!autoplay);
+document.addEventListener('visibilitychange', scheduleWelcomePhoto);
+reducedMotion.addEventListener('change', (event) => {
+  if (event.matches) setWelcomeAutoplay(false);
+});
+
+function showWelcomePhoto(index, announce = true) {
+  photoIndex = (index + photoButtons.length) % photoButtons.length;
+  const selected = photoButtons[photoIndex];
+  welcome.dataset.photo = selected.dataset.photo;
+  photoButtons.forEach((button) => button.setAttribute('aria-pressed', String(button === selected)));
+  if (announce) el('welcome-photo-status').textContent = selected.getAttribute('aria-label') + ', photo ' +
+    (photoIndex + 1) + ' of ' + photoButtons.length;
+}
+
+function selectWelcomePhoto(index) {
+  setWelcomeAutoplay(false);
+  showWelcomePhoto(index);
+}
+
+photoButtons.forEach((button, index) => button.addEventListener('click', () => selectWelcomePhoto(index)));
+el('welcome-previous').addEventListener('click', () => selectWelcomePhoto(photoIndex - 1));
+el('welcome-next').addEventListener('click', () => selectWelcomePhoto(photoIndex + 1));
+el('welcome-photos').addEventListener('keydown', (event) => {
+  if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+  event.preventDefault();
+  selectWelcomePhoto(photoIndex + (event.key === 'ArrowLeft' ? -1 : 1));
+});
+el('open-welcome').addEventListener('click', openWelcome);
 let welcomeSeen = false;
 try { welcomeSeen = sessionStorage.getItem('servicom-welcome-seen') === '1'; }
 catch { /* The welcome screen remains available without storage. */ }
 welcome.addEventListener('close', () => {
+  window.clearTimeout(photoTimer);
   try { sessionStorage.setItem('servicom-welcome-seen', '1'); }
   catch { /* Returning to the portal still works. */ }
   if (!welcomeSeen) el('mobile-content').focus();
   welcomeSeen = true;
 });
-if (!welcomeSeen) welcome.showModal();
+if (!welcomeSeen) openWelcome();

@@ -15,6 +15,7 @@
 <script src="password.js" defer></script>
 <script src="references.js" defer></script>
 <script src="locations.js" defer></script>
+<script src="calling-codes.js" defer></script>
 <script src="mobile.js" defer></script>
 <script src="wizard.js" defer></script>
 <script src="tracking.js" defer></script>
@@ -35,12 +36,16 @@
     <form method="dialog">
       <button class="button primary with-icon" type="submit" autofocus><span>Continue to e-Feedback</span><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="icons.svg#next"></use></svg></button>
     </form>
-    <div class="welcome-photos" role="group" aria-label="Background photos">
+    <div class="welcome-photos" id="welcome-photos" role="group" aria-label="Background photos">
+      <button class="welcome-photo-arrow" id="welcome-previous" type="button" aria-label="Previous photo"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#back"></use></svg></button>
       <button type="button" data-photo="0" aria-label="Ballot card" aria-pressed="true"></button>
       <button type="button" data-photo="1" aria-label="Polling station" aria-pressed="false"></button>
       <button type="button" data-photo="2" aria-label="Ballot box" aria-pressed="false"></button>
       <button type="button" data-photo="3" aria-label="Election day at the polling station" aria-pressed="false"></button>
+      <button class="welcome-photo-arrow" id="welcome-next" type="button" aria-label="Next photo"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#next"></use></svg></button>
     </div>
+    <button class="welcome-autoplay" id="welcome-autoplay" type="button">Pause slideshow</button>
+    <p class="sr-only" id="welcome-photo-status" role="status"></p>
   </div>
 </dialog>
 <a class="skip-link" href="#mobile-content">Skip to main content</a>
@@ -127,7 +132,12 @@
           <input type="hidden" name="request_type" value="Feedback">
           <input type="hidden" name="submission_mode" value="portal">
           <label for="feedback-phone">Phone number for SMS acknowledgement</label>
-          <input id="feedback-phone" name="phone" type="tel" autocomplete="tel" maxlength="30" required>
+          <div class="phone-field">
+            <select name="phone_country" aria-label="Country calling code" autocomplete="tel-country-code">
+              <option value="NG" selected>Nigeria (+234)</option>
+            </select>
+            <input id="feedback-phone" name="phone" type="tel" autocomplete="tel-national" maxlength="30" required>
+          </div>
           <textarea id="feedback-text" name="description" rows="8" maxlength="3000" aria-labelledby="feedback-heading" placeholder="Give your feedback" required></textarea>
           <button class="button primary" type="submit">Submit</button>
           <p id="feedback-contact-error" class="form-error" role="alert"></p>
@@ -145,7 +155,12 @@
           <label for="complaint-state">State</label>
           <select id="complaint-state" name="region" required><option value="">Select a state</option></select>
           <label for="complaint-phone">Phone No.</label>
-          <input id="complaint-phone" name="phone" type="tel" autocomplete="tel" maxlength="30" required>
+          <div class="phone-field">
+            <select name="phone_country" aria-label="Country calling code" autocomplete="tel-country-code">
+              <option value="NG" selected>Nigeria (+234)</option>
+            </select>
+            <input id="complaint-phone" name="phone" type="tel" autocomplete="tel-national" maxlength="30" required>
+          </div>
           <label for="complaint-text">Type in your complain</label>
           <textarea id="complaint-text" name="description" placeholder="Type in your complain" rows="8" maxlength="3000" required></textarea>
           <button class="button primary" type="submit">Submit complaint</button>
