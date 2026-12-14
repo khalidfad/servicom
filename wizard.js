@@ -322,7 +322,10 @@ function scheduleWelcomePhoto() {
 
 function setWelcomeAutoplay(enabled) {
   autoplay = enabled;
-  autoplayButton.textContent = enabled ? 'Pause slideshow' : 'Play slideshow';
+  autoplayButton.setAttribute('aria-label', enabled ? 'Pause slideshow' : 'Play slideshow');
+  autoplayButton.querySelector('path').setAttribute('d', enabled
+    ? 'M7 5h3v14H7zm7 0h3v14h-3z'
+    : 'M8 5v14l11-7z');
   scheduleWelcomePhoto();
 }
 
