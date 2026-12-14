@@ -49,12 +49,12 @@
 .service-strip a:focus-visible { outline-color: white; }
 .election-app .mobile-top {
   display: grid;
-  padding-inline: max(20px, calc((100vw - 1120px) / 2));
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  background: #fff;
 }
 .mobile-top .mobile-partner { display: block; height: auto; max-width: 100%; }
-.mobile-partner-inec { width: 136px; justify-self: start; }
+.mobile-partner-inec { width: clamp(190px, 30vw, 245px); justify-self: start; }
 .mobile-partner-servicom { width: clamp(62px, 12vw, 84px); justify-self: end; }
 .election-app .mobile-content {
   max-width: 1160px;
@@ -312,8 +312,7 @@
   width: 100%;
   height: 100%;
   margin: 0;
-  padding: max(18px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right))
-    max(18px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+  padding: 0 0 max(18px, env(safe-area-inset-bottom));
   border: 0;
   color: #fff;
   background: linear-gradient(0deg, #071b16 0%, #071b16e8 25%, #071b164a 65%, #071b161a 100%),
@@ -325,10 +324,22 @@
 .welcome-screen[data-photo="1"] { --welcome-photo: url("welcome-polling.jpeg"); --welcome-position: 61% center; }
 .welcome-screen[data-photo="2"] { --welcome-photo: url("welcome-vote.jpeg"); --welcome-position: 44% center; }
 .welcome-screen[data-photo="3"] { --welcome-photo: url("welcome-election-day.jpeg"); --welcome-position: 53% center; }
-.welcome-logos { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-.welcome-logos img { width: min(144px, 48%); height: auto; padding: 7px; border-radius: 9px; background: #fff; }
-.welcome-logos img:last-child { width: 72px; }
-.welcome-copy { width: min(100%, 960px); margin-inline: auto; padding-block: 12px 4px; }
+.welcome-logos {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: max(8px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right))
+    8px max(18px, env(safe-area-inset-left));
+  background: #fff;
+}
+.welcome-logos img { display: block; width: clamp(190px, 30vw, 245px); max-width: 100%; height: auto; }
+.welcome-logos img:last-child { width: clamp(62px, 12vw, 84px); }
+.welcome-copy {
+  width: min(100%, 996px);
+  margin-inline: auto;
+  padding: 12px max(18px, env(safe-area-inset-right)) 4px max(18px, env(safe-area-inset-left));
+}
 .welcome-copy h1 { font-size: clamp(2.4rem, 8vw, 5.25rem); line-height: 1; letter-spacing: -.055em; }
 .welcome-copy p { max-width: 36ch; margin: 12px 0 20px; color: #eff8f2; }
 .welcome-copy form { display: block; margin: 0; }
