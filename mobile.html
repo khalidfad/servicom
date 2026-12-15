@@ -140,6 +140,13 @@
         </div><div class="rating-labels" aria-hidden="true"><span>Very poor</span><span>Excellent</span></div>
       </fieldset>
 
+          <label for="enquiry-phone">Phone number for SMS acknowledgement</label>
+          <div class="phone-field">
+            <select id="enquiry-phone-country" name="phone_country" aria-label="Country calling code" autocomplete="tel-country-code">
+              <option value="NG" selected>Nigeria (+234)</option>
+            </select>
+            <input id="enquiry-phone" name="phone" type="tel" autocomplete="tel-national" maxlength="30" required>
+          </div>
           <button class="button with-icon primary" type="submit"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#send"></use></svg><span>Submit report</span></button>
           <p id="submission-error" role="alert"></p>
         </form>
@@ -284,6 +291,17 @@
       <button type="button" class="button with-icon" id="agent-suggestion-button"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#agent"></use></svg><span>Talk to a human agent</span></button>
     </div>
   </div>
+  <div id="chat-phone-fields" class="chat-phone-fields">
+    <label for="chat-phone">Phone number for SMS acknowledgement</label>
+          <div class="phone-field">
+            <select id="chat-phone-country" name="phone_country" aria-label="Country calling code" autocomplete="tel-country-code">
+              <option value="NG" selected>Nigeria (+234)</option>
+            </select>
+            <input id="chat-phone" name="phone" type="tel" autocomplete="tel-national" maxlength="30" required>
+          </div>
+  </div>
+  <p id="chat-receipt-status" class="chat-phone-fields" role="status" hidden></p>
+  <p id="chat-notification-status" class="chat-phone-fields muted" role="status" hidden></p>
   <p id="chat-notice" role="status"></p>
   <form id="voter-chat-form">
     <label for="chat-input" class="sr-only">Your message</label><textarea id="chat-input" rows="1" maxlength="2000" required placeholder="Type your question or message"></textarea>

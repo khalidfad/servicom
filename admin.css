@@ -311,3 +311,6 @@
   .agent-roster-row { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
   .agent-assignment { grid-column: 1 / -1; }
 }
+
+#agent-accounts .password-field input { padding-inline-end: 52px; }
+#agent-accounts .password-toggle { position: absolute; inset: 1px 1px 1px auto; width: 42px; height: auto; color: var(--muted); }

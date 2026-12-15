@@ -66,6 +66,15 @@ async function submitReport(event) {
     errorMessage.textContent = 'Enter a category, subject and details.';
     return;
   }
+  if (values.request_type === 'Enquiry') {
+    const phone = internationalPhone(values.phone || '', values.phone_country);
+    if (!phone) {
+      errorMessage.textContent = 'Select a country code and enter a valid phone number.';
+      return;
+    }
+    values.phone = phone;
+    delete values.phone_country;
+  }
   if (values.rating) values.rating = Number(values.rating);
   if (submissionUrl && !navigator.onLine) {
     errorMessage.textContent = 'Reconnect to send your feedback. Your answers are still on this page.';
@@ -106,7 +115,7 @@ async function submitReport(event) {
     window.dispatchEvent(new Event('servicom-report-saved'));
     const subject = { Complaint: 'Complaint', Enquiry: 'Enquiry', Feedback: 'Feedback' }[values.request_type] || 'Submission';
     document.getElementById('receipt-title').textContent = subject + (submissionUrl ? ' received' : ' saved on this device');
-    const smsNotice = values.submission_mode !== 'portal' ? '' : sms === 'accepted' || sms === 'pending'
+    const smsNotice = values.submission_mode !== 'portal' && values.request_type !== 'Enquiry' ? '' : sms === 'accepted' || sms === 'pending'
       ? 'An SMS acknowledgement has been requested. '
       : 'An SMS acknowledgement is unavailable for this submission. ';
     document.getElementById('receipt-confirmation').textContent = smsNotice + 'Keep your reference to check progress and read replies.';

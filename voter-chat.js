@@ -12,8 +12,10 @@
   const notice = get('chat-notice');
   const pushButton = get('enable-chat-push');
   const { pushPublicKey, chatPushUrl } = window.servicomConfig;
-  const pushAvailable = Boolean(pushPublicKey && chatPushUrl && 'serviceWorker' in navigator &&
-    'PushManager' in window && 'Notification' in window);
+  const browserAlertsAvailable = Boolean(window.isSecureContext && 'serviceWorker' in navigator && 'Notification' in window);
+  const pushAvailable = Boolean(browserAlertsAvailable && pushPublicKey && chatPushUrl && 'PushManager' in window);
+  const notificationStatus = get('chat-notification-status');
+  const alerted = new Map();
   const pushRegistered = new Set();
   const pushRegistering = new Set();
 
@@ -47,7 +49,40 @@
     }
   }
 
-  pushButton.onclick = () => registerChatPush(thread?.reference, true);
+  pushButton.onclick = async () => {
+    if (!thread || !browserAlertsAvailable) return;
+    if (pushAvailable) {
+      await registerChatPush(thread.reference, true);
+      return;
+    }
+    try {
+      const permission = await Notification.requestPermission();
+      if (permission !== 'granted') notice.textContent = 'Allow notifications in your browser settings to receive alerts.';
+    } catch {
+      notice.textContent = 'This browser could not enable notifications.';
+    }
+    render();
+  };
+
+  async function showBrowserReply(conversation, count, newReplies) {
+    const id = conversation.reference;
+    if (!newReplies || !browserAlertsAvailable || Notification.permission !== 'granted' ||
+        pushRegistered.has(id) || (alerted.get(id) || 0) >= count) return;
+    alerted.set(id, count);
+    try {
+      const registration = await navigator.serviceWorker.getRegistration();
+      if (!registration?.active) throw new Error('Service worker unavailable');
+      if (pushRegistered.has(id)) return;
+      await registration.showNotification('New message from Servicom', {
+        body: 'Tap to open your e-Feedback chat and reply.',
+        icon: new URL('icon-192.png', registration.scope).href,
+        tag: 'servicom-chat-' + id,
+        data: { reference: id },
+      });
+    } catch {
+      if (alerted.get(id) === count) alerted.delete(id);
+    }
+  }
   const agentUpdate = get('chat-agent-update');
   const sessionKey = 'efeedback-last-chat';
   let reference = '';
@@ -58,6 +93,11 @@
   let awaitingAnswer = false;
   let guidance = '';
   let faqDraft = [];
+  let draftReceipt = null;
+  let receiptAttempt = null;
+  let receiptText = '';
+  const phoneFields = get('chat-phone-fields');
+  const phoneInput = get('chat-phone');
   let recent = '';
   let refreshing = false;
   let unread = 0;
@@ -84,6 +124,7 @@
     if (conversation.reference !== recent) return;
     const count = conversation.messages.filter(({ role }) => role === 'agent').length;
     const newReplies = Math.max(0, count - (seen[conversation.reference] || 0));
+    void showBrowserReply(conversation, count, newReplies);
     if (dialog.open && !document.hidden && reference === conversation.reference && thread) {
       if (newReplies) {
         agentUpdate.hidden = false;
@@ -129,7 +170,23 @@
     get('resume-agent').hidden = !recent;
     get('resume-agent').setAttribute('aria-pressed', String(Boolean(thread)));
     get('show-faq').setAttribute('aria-pressed', String(!thread));
-    pushButton.hidden = !pushAvailable || !thread || pushRegistered.has(thread.reference);
+    phoneFields.hidden = Boolean(reference);
+    const receiptStatus = get('chat-receipt-status');
+    receiptStatus.hidden = !receiptText;
+    receiptStatus.textContent = receiptText;
+    const devicePushEnabled = Boolean(thread && pushRegistered.has(thread.reference));
+    const browserAlertsEnabled = browserAlertsAvailable && Notification.permission === 'granted';
+    const browserAlertsBlocked = browserAlertsAvailable && Notification.permission === 'denied';
+    pushButton.hidden = !thread || !browserAlertsAvailable || browserAlertsBlocked ||
+      devicePushEnabled || (browserAlertsEnabled && !pushAvailable);
+    notificationStatus.hidden = !thread;
+    const notificationMessage = !browserAlertsAvailable
+      ? 'Browser alerts are unavailable here. Chat still shows new replies.'
+      : browserAlertsBlocked ? 'Browser notifications are blocked in your site settings.'
+      : devicePushEnabled ? 'Device notifications are enabled.'
+      : browserAlertsEnabled ? 'Browser alerts are enabled while e-Feedback stays open.'
+      : 'Enable browser notifications to get an alert when an agent replies.';
+    if (notificationStatus.textContent !== notificationMessage) notificationStatus.textContent = notificationMessage;
     if (thread) observeReplies(thread);
     input.placeholder = thread ? 'Message your human agent' : 'Ask a question about voting';
   }
@@ -155,15 +212,55 @@
     }
   }
 
+  async function ensureChatReceipt(description = '') {
+    if (reference) return;
+    const phone = internationalPhone(phoneInput.value.trim(), get('chat-phone-country').value);
+    if (!phone) {
+      phoneInput.focus();
+      throw new Error('Enter a valid phone number to receive your tracking number.');
+    }
+    const config = window.servicomConfig;
+    if (!receiptAttempt || receiptAttempt.phone !== phone) {
+      receiptAttempt = { phone, id: crypto.randomUUID() };
+    }
+    const fields = { phone, region: region.value, description, request_type: 'Enquiry', submission_mode: 'chat' };
+    let id;
+    let sms;
+    if (config.submissionUrl) {
+      const response = await fetch(config.submissionUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...fields, client_id: receiptAttempt.id }),
+        signal: AbortSignal.timeout(10000),
+      });
+      const result = await response.json();
+      if (!response.ok || !result.id) throw new Error(result.error || 'Could not start your chat. Please try again.');
+      id = result.id;
+      sms = result.sms;
+    } else {
+      id = window.eFeedbackReferences.create('Chat');
+      const entries = JSON.parse(localStorage.getItem(config.localStorageKey) || '[]');
+      entries.unshift({ ...fields, id, title: 'Support conversation', category: 'Agent support', status: 'New', submitted_at: new Date().toISOString() });
+      localStorage.setItem(config.localStorageKey, JSON.stringify(entries));
+    }
+    reference = id;
+    receiptAttempt = null;
+    receiptText = 'Tracking No. ' + id + (sms === 'accepted' || sms === 'pending' ? ' · SMS acknowledgement requested.' : ' · SMS acknowledgement unavailable.');
+    draftReceipt = { id, text: receiptText };
+    window.eFeedbackReferences.remember(id, 'Chat', 'Support conversation');
+    render();
+  }
+
   async function escalate(priority) {
     if (priority === 'urgent') {
       notice.textContent = 'If anyone is in immediate danger, seek help from local emergency services or nearby security personnel. Do not wait for a chat reply.';
     }
-    const newConversation = !reference;
+    await ensureChatReceipt(messages.find(({ role }) => role === 'voter')?.text);
     thread = await chat.handoff({ reference, priority, messages, region: region.value });
     reference = thread.reference;
     remember(reference);
-    if (newConversation) window.eFeedbackReferences.remember(reference, 'Chat');
+    draftReceipt = null;
+    faqDraft = [];
     const queued = chat.local
       ? 'Agent request saved. Chat is available in the admin tab of this browser.'
       : thread.region ? 'Your request is in the ' + thread.region + ' coordinator queue.' : 'Your request is in the general support queue.';
@@ -178,8 +275,9 @@
       thread = await chat.send(reference, 'voter', text);
       return;
     }
+    await ensureChatReceipt(text);
     messages.push(chat.message('voter', text));
-    if (!reference) faqDraft = messages;
+    if (draftReceipt?.id === reference) faqDraft = messages;
     if (faq.isUrgent(text) || faq.wantsAgent(text)) {
       render();
       await escalate(faq.isUrgent(text) ? 'urgent' : 'normal');
@@ -252,6 +350,7 @@
     if (busy) return;
     if (id !== reference) {
       agentUpdate.hidden = true;
+      receiptText = '';
       reference = id;
       thread = null;
       messages = id ? [] : faqDraft;
@@ -290,8 +389,14 @@
     if (busy) return;
     thread = null;
     reference = '';
+    receiptText = '';
     messages = faqDraft;
     open();
+    if (draftReceipt) {
+      reference = draftReceipt.id;
+      receiptText = draftReceipt.text;
+      render();
+    }
   }
   const nudge = get('chat-nudge');
   const nudgeKey = 'efeedback-chat-tip-dismissed';
@@ -374,7 +479,13 @@
       return;
     }
     dismissTip();
+    const complaintPhone = get('complaint-phone');
+    phoneInput.value = complaintPhone.value;
+    get('chat-phone-country').value = complaintPhone.form.elements.phone_country.value;
     reference = '';
+    receiptText = '';
+    draftReceipt = null;
+    receiptAttempt = null;
     thread = null;
     messages = [];
     guidance = '';
@@ -445,6 +556,7 @@
     const urgent = entry.category === 'Safety or intimidation' || faq.isUrgent(question);
     if (entry.request_type !== 'Enquiry' && !urgent) return;
     reference = entry.reference;
+    receiptText = '';
     region.value = entry.region || '';
     thread = null;
     messages = [];

@@ -448,3 +448,7 @@ body:has(.chat-reply-alert:not([hidden])) .chat-nudge { display: none; }
   gap: 8px;
 }
 .phone-field > :is(select, input) { min-width: 0; width: 100%; min-height: 44px; }
+
+.chat-phone-fields { margin: 6px 12px; font-size: .85rem; }
+.chat-phone-fields label { display: block; margin-bottom: 4px; }
+.chat-phone-fields input { padding: 8px; border: 1px solid var(--line); border-radius: 8px; font: inherit; }
