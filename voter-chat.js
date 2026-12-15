@@ -10,6 +10,44 @@
   for (const name of Object.keys(window.servicomLocations)) region.add(new Option(name, name));
   const input = get('chat-input');
   const notice = get('chat-notice');
+  const pushButton = get('enable-chat-push');
+  const { pushPublicKey, chatPushUrl } = window.servicomConfig;
+  const pushAvailable = Boolean(pushPublicKey && chatPushUrl && 'serviceWorker' in navigator &&
+    'PushManager' in window && 'Notification' in window);
+  const pushRegistered = new Set();
+  const pushRegistering = new Set();
+
+  async function registerChatPush(id, prompt = false) {
+    if (!pushAvailable || !id || pushRegistered.has(id) || pushRegistering.has(id)) return;
+    if (!prompt && Notification.permission !== 'granted') return;
+    pushRegistering.add(id);
+    try {
+      if (prompt && await Notification.requestPermission() !== 'granted') {
+        notice.textContent = 'Allow notifications in your browser settings to receive device alerts.';
+        return;
+      }
+      const registration = await navigator.serviceWorker.getRegistration();
+      if (!registration?.active) throw new Error('The app is still getting ready. Please try again.');
+      let subscription = await registration.pushManager.getSubscription();
+      if (!subscription) {
+        const key = Uint8Array.from(atob(pushPublicKey.replace(/-/g, '+').replace(/_/g, '/')), (char) => char.charCodeAt(0));
+        subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+      }
+      const url = new URL(chatPushUrl, location.href);
+      url.searchParams.set('reference', id);
+      const response = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(subscription) });
+      if (!response.ok) throw new Error('Could not enable reply notifications. Please try again.');
+      pushRegistered.add(id);
+      if (prompt) notice.textContent = 'Device notifications are enabled for this chat.';
+    } catch (error) {
+      if (prompt) notice.textContent = error.message || 'Could not enable reply notifications.';
+    } finally {
+      pushRegistering.delete(id);
+      render();
+    }
+  }
+
+  pushButton.onclick = () => registerChatPush(thread?.reference, true);
   const agentUpdate = get('chat-agent-update');
   const sessionKey = 'efeedback-last-chat';
   let reference = '';
@@ -91,6 +129,7 @@
     get('resume-agent').hidden = !recent;
     get('resume-agent').setAttribute('aria-pressed', String(Boolean(thread)));
     get('show-faq').setAttribute('aria-pressed', String(!thread));
+    pushButton.hidden = !pushAvailable || !thread || pushRegistered.has(thread.reference);
     if (thread) observeReplies(thread);
     input.placeholder = thread ? 'Message your human agent' : 'Ask a question about voting';
   }
@@ -98,6 +137,7 @@
   function remember(id) {
     if (recent !== id) showUnread(0);
     recent = id;
+    void registerChatPush(id);
     try { sessionStorage.setItem(sessionKey, id); } catch { /* The open conversation still works. */ }
   }
 
@@ -424,5 +464,10 @@
       }
     });
   });
+  const notificationLink = location.hash.match(/^#chat=([A-Z0-9-]+)$/);
+  if (notificationLink) {
+    history.replaceState(null, '', location.pathname + location.search);
+    open(notificationLink[1]);
+  }
   render();
 })();

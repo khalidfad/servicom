@@ -373,4 +373,4 @@ welcome.addEventListener('close', () => {
   if (!welcomeSeen) el('mobile-content').focus();
   welcomeSeen = true;
 });
-if (!welcomeSeen) openWelcome();
+if (!welcomeSeen && !location.hash.startsWith('#chat=')) openWelcome();

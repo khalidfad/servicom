@@ -234,9 +234,60 @@ document.getElementById('create-support-state').onsubmit = async (event) => {
   } catch (error) { agentMessage.textContent = error.message; }
 };
 
+const activityTitle = document.getElementById('agent-activity-title');
+const activityStatus = document.getElementById('agent-activity-status');
+const activityList = document.getElementById('agent-activity-list');
+const activityDate = new Intl.DateTimeFormat('en-NG', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Africa/Lagos' });
+let activityRequest = 0;
+let selectedAgent = '';
+
+async function showAgentActivity(name, username, region) {
+  const request = ++activityRequest;
+  selectedAgent = username;
+  for (const button of agentList.querySelectorAll('[data-username]')) {
+    if (button.dataset.username === username) button.setAttribute('aria-current', 'true');
+    else button.removeAttribute('aria-current');
+  }
+  activityTitle.textContent = name + ' · ' + (region || 'General support');
+  activityList.replaceChildren();
+  activityTitle.focus();
+  if (isLocal) {
+    activityStatus.textContent = 'Agent activity history is available on the shared server.';
+    return;
+  }
+  activityStatus.textContent = 'Loading activity…';
+  try {
+    const { activity } = await staffRequest('/agents/activity?' + new URLSearchParams({ username }));
+    if (request !== activityRequest) return;
+    activityStatus.textContent = activity.length ? 'Latest activity · West Africa Time' : 'No activity recorded yet.';
+    activityList.replaceChildren(...activity.map(({ action, reference, status, occurred_at }) => {
+      const item = document.createElement('li');
+      const time = document.createElement('time');
+      time.dateTime = occurred_at;
+      time.textContent = activityDate.format(new Date(occurred_at));
+      const label = document.createElement('strong');
+      label.textContent = action;
+      item.append(label, time);
+      if (reference || status) {
+        const detail = document.createElement('small');
+        detail.textContent = [reference, status].filter(Boolean).join(' · ');
+        item.append(detail);
+      }
+      return item;
+    }));
+  } catch (error) {
+    if (request === activityRequest) activityStatus.textContent = error.message;
+  }
+}
+
+const directoryStatus = document.getElementById('agent-directory-status');
+let directoryRequest = 0;
+
 async function showAgents() {
+  const request = ++directoryRequest;
   const agents = isLocal ? localAgents() : (await staffRequest('/agents')).agents;
-  agentList.replaceChildren(...agents.map(({ name, username, region }) => {
+  if (request !== directoryRequest) return;
+  agentList.replaceChildren(...agents.map(({ name, username, region, signed_in, last_signed_in }) => {
     const item = document.createElement('li');
     const select = agentRegion.cloneNode(true);
     select.removeAttribute('id');
@@ -249,32 +300,77 @@ async function showAgents() {
           const updated = localAgents().map((agent) => agent.username === username ? { ...agent, region: select.value } : agent);
           localStorage.setItem(localAgentsKey, JSON.stringify(updated));
         } else await staffRequest('/agents', 'PATCH', { username, region: select.value });
-        agentMessage.textContent = 'State assignment updated for ' + username + '.';
         await showAgents();
+        directoryStatus.textContent = 'State assignment updated for ' + username + '.';
       } catch (error) {
         select.value = region || '';
-        agentMessage.textContent = error.message;
+        directoryStatus.textContent = error.message;
       } finally { select.disabled = false; }
     };
-    item.append(document.createTextNode(name + ' · ' + username + ' '), select);
+    const activityButton = document.createElement('button');
+    activityButton.type = 'button';
+    activityButton.className = 'agent-identity';
+    activityButton.dataset.username = username;
+    if (selectedAgent === username) activityButton.setAttribute('aria-current', 'true');
+    const initials = document.createElement('span');
+    initials.className = 'agent-initials';
+    initials.setAttribute('aria-hidden', 'true');
+    initials.textContent = name.trim().split(/\s+/).slice(0, 2).map((part) => Array.from(part)[0]).join('').toUpperCase();
+    const identity = document.createElement('span');
+    const displayName = document.createElement('strong');
+    const handle = document.createElement('small');
+    displayName.textContent = name;
+    handle.textContent = '@' + username;
+    identity.append(displayName, handle);
+    activityButton.append(initials, identity);
+    activityButton.setAttribute('aria-controls', 'agent-activity');
+    activityButton.onclick = () => showAgentActivity(name, username, select.value);
+    const state = document.createElement('span');
+    state.className = 'agent-session-status';
+    state.dataset.signedIn = String(Boolean(signed_in));
+    state.textContent = isLocal ? 'Session status unavailable' : signed_in ? 'Signed in' : 'Signed out';
+    const lastSignIn = document.createElement('small');
+    if (last_signed_in) lastSignIn.textContent = 'Last sign-in ' + activityDate.format(new Date(last_signed_in));
+    const session = document.createElement('div');
+    session.className = 'agent-session';
+    session.append(state);
+    if (last_signed_in) session.append(lastSignIn);
+    const assignment = document.createElement('label');
+    assignment.className = 'agent-assignment';
+    const assignmentLabel = document.createElement('span');
+    assignmentLabel.textContent = 'Assigned state';
+    assignment.append(assignmentLabel, select);
+    item.className = 'agent-roster-row';
+    item.append(activityButton, session, assignment);
     return item;
   }));
   if (!agents.length) {
     const item = document.createElement('li');
+    item.className = 'agent-roster-empty';
     item.textContent = 'No agent accounts yet.';
     agentList.append(item);
   }
-  await showSupportStates();
+  directoryStatus.textContent = agents.length ? agents.length + (agents.length === 1 ? ' agent' : ' agents') : '';
 }
+
+async function refreshAgentDirectory() {
+  directoryStatus.textContent = 'Loading agents…';
+  try { await showAgents(); }
+  catch (error) { directoryStatus.textContent = error.message; }
+}
+window.addEventListener('efeedback-agent-directory', refreshAgentDirectory);
+document.getElementById('refresh-agents').onclick = refreshAgentDirectory;
 
 document.getElementById('manage-agents').onclick = async () => {
   agentMessage.textContent = 'Loading accounts…';
   agentDialog.showModal();
-  try { await showAgents(); agentMessage.textContent = ''; }
+  try { await showSupportStates(); agentMessage.textContent = ''; }
   catch (error) { agentMessage.textContent = error.message; }
 };
 document.getElementById('close-agent-accounts').onclick = () => agentDialog.close();
-agentDialog.addEventListener('close', () => agentForm.reset());
+agentDialog.addEventListener('close', () => {
+  agentForm.reset();
+});
 agentForm.onsubmit = async (event) => {
   event.preventDefault();
   const button = agentForm.querySelector('[type=submit]');

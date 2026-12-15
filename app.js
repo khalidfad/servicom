@@ -417,13 +417,14 @@ function route() {
     history.replaceState(null, '', '#agents');
   }
   const requested = location.hash.slice(1);
-  const view = ['agents', 'entries', ...Object.keys(typeViews)].includes(requested) ? requested : 'overview';
+  const view = ['agents', 'agent-directory', 'entries', ...Object.keys(typeViews)].includes(requested) ? requested : 'overview';
   const copy = {
     overview: ['Overview', 'Monitor polling-place feedback and follow up on issues.', 'Recent feedback', 'Latest submissions from the voter portal.'],
     entries: ['Inbox', 'Search, review and manage election feedback.', 'All entries', 'Complaints, enquiries and feedback from the voter portal.'],
     complaints: ['Complaints', 'Review issues reported by voters.', 'Complaint register', 'Search by reference, subject or state.'],
     enquiries: ['Enquiries', 'Review voter questions and replies.', 'Enquiry register', 'Search by reference, subject or state.'],
     feedback: ['Feedback', 'Review suggestions, compliments and ratings.', 'Feedback register', 'Search by reference, subject or state.'],
+    'agent-directory': ['Agents', 'Manage agent accounts, state assignments and activity.', '', ''],
     agents: ['Agent queue', 'Review requests for human support and reply to voters.', 'Open conversations', 'Newest requests first. Open a report to reply.'],
   };
   const [title, subtitle, inbox, description] = copy[view];
@@ -432,7 +433,11 @@ function route() {
   byId('title').textContent = title;
   byId('crumb').textContent = title;
   byId('subtitle').textContent = subtitle;
+  const directory = view === 'agent-directory';
   byId('overview').hidden = view !== 'overview';
+  byId('agent-directory').hidden = !directory;
+  byId('inbox').hidden = directory;
+  byId('export').hidden = directory || byId('admin-workspace').dataset.staffRole === 'agent';
   byId('inbox-title').textContent = inbox;
   byId('inbox-description').textContent = description;
   byId('queue-date-heading').textContent = view === 'agents' ? 'Requested (WAT)' : 'Submitted';
@@ -442,6 +447,7 @@ function route() {
   });
   state.page = 0;
   setMenu(false);
+  if (directory) window.dispatchEvent(new Event('efeedback-agent-directory'));
   renderTable();
   drawChart();
 }

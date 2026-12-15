@@ -47,7 +47,7 @@
     <a href="#feedback" data-view="feedback" data-super-admin><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#chat"></use></svg> Feedback</a>
     <span class="nav-label">Support</span>
     <a href="#agents" data-view="agents"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#agent"></use></svg> Agent queue <b id="agent-count"></b></a>
-    <button class="button with-icon" id="manage-agents" type="button" aria-haspopup="dialog" aria-controls="agent-accounts" hidden><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="icons.svg#plus"></use></svg><span>Create agent</span></button>
+    <a href="#agent-directory" data-view="agent-directory" data-super-admin><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="icons.svg#profile"></use></svg> Agents</a>
   </nav>
   <a class="mobile-link" href="mobile.html" target="_blank" rel="noopener"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#external"></use></svg> Open feedback app</a>
   <div class="partner-lockup admin-partners-sidebar"><img class="partner-inec" src="inec-logo.png" alt="Independent National Electoral Commission"><img class="servicom-emblem" src="servicom-logo.jpeg" alt="Servicom"></div>
@@ -72,6 +72,26 @@
       </section>
       <section class="panel state-summary"><h2 class="report-panel-title"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#location"></use></svg>State workload</h2><p class="muted">Compare open and resolved cases by state. Select a state to review its entries.</p><div id="state-summary"></div></section>
     </div>
+    <section class="panel agent-directory" id="agent-directory" hidden aria-label="Agent directory">
+      <div class="panel-head">
+        <div><h2>All agents</h2><p>Manage accounts and state assignments.</p></div>
+        <div class="agent-directory-actions">
+          <button class="button with-icon" id="refresh-agents" type="button"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="icons.svg#refresh"></use></svg><span>Refresh</span></button>
+          <button class="button primary with-icon" id="manage-agents" type="button" aria-haspopup="dialog" aria-controls="agent-accounts" hidden><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="icons.svg#plus"></use></svg><span>Create agent</span></button>
+        </div>
+      </div>
+      <div class="agent-directory-layout">
+        <div class="agent-roster">
+          <p id="agent-directory-status" class="muted" role="status"></p>
+          <ul id="agent-account-list" aria-label="Agents"></ul>
+        </div>
+        <section id="agent-activity" class="agent-activity" aria-labelledby="agent-activity-title">
+          <h3 id="agent-activity-title" tabindex="-1">Agent activity</h3>
+          <p id="agent-activity-status" class="muted" role="status">Select an agent to see their activity.</p>
+          <ol id="agent-activity-list"></ol>
+        </section>
+      </div>
+    </section>
     <section class="panel inbox" id="inbox" aria-labelledby="inbox-title">
       <div class="panel-head"><div><h2 id="inbox-title">Recent feedback</h2><p id="inbox-description">Latest submissions from the voter portal.</p></div><button class="button" id="refresh"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#refresh"></use></svg> Refresh</button></div>
       <div class="filters"><label class="search"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#search"></use></svg><input type="search" id="search" aria-label="Search entries" placeholder="Search by subject or reference…"></label><select id="status" aria-label="Filter by status"><option value="">All statuses</option><option>New</option><option>In progress</option><option>Resolved</option></select><select id="request-type" aria-label="Filter by request type"><option value="">All request types</option><option>Complaint</option><option>Enquiry</option><option>Feedback</option></select><select id="state-filter" aria-label="Filter by state"><option value="">All states</option></select><select id="category" aria-label="Filter by category"><option value="">All categories</option></select></div>
@@ -123,7 +143,7 @@
     <button class="button" type="submit">Add state</button>
     <p id="support-states" class="muted" aria-live="polite"></p>
   </form>
-  <h3>Existing agents</h3><ul id="agent-account-list"></ul>
+
 </dialog>
 <div id="toast" role="status"></div>
 </body>
