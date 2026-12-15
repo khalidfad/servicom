@@ -140,13 +140,6 @@
         </div><div class="rating-labels" aria-hidden="true"><span>Very poor</span><span>Excellent</span></div>
       </fieldset>
 
-          <label for="enquiry-phone">Phone number for SMS acknowledgement</label>
-          <div class="phone-field">
-            <select id="enquiry-phone-country" name="phone_country" aria-label="Country calling code" autocomplete="tel-country-code">
-              <option value="NG" selected>Nigeria (+234)</option>
-            </select>
-            <input id="enquiry-phone" name="phone" type="tel" autocomplete="tel-national" maxlength="30" required>
-          </div>
           <button class="button with-icon primary" type="submit"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#send"></use></svg><span>Submit report</span></button>
           <p id="submission-error" role="alert"></p>
         </form>
@@ -156,13 +149,6 @@
         <form id="feedback-contact">
           <input type="hidden" name="request_type" value="Feedback">
           <input type="hidden" name="submission_mode" value="portal">
-          <label for="feedback-phone">Phone number for SMS acknowledgement</label>
-          <div class="phone-field">
-            <select name="phone_country" aria-label="Country calling code" autocomplete="tel-country-code">
-              <option value="NG" selected>Nigeria (+234)</option>
-            </select>
-            <input id="feedback-phone" name="phone" type="tel" autocomplete="tel-national" maxlength="30" required>
-          </div>
           <textarea id="feedback-text" name="description" rows="8" maxlength="3000" aria-labelledby="feedback-heading" placeholder="Give your feedback" required></textarea>
           <button class="button primary" type="submit">Submit</button>
           <p id="feedback-contact-error" class="form-error" role="alert"></p>
@@ -277,7 +263,7 @@
 </button>
 <dialog id="voter-chat" class="chat-dialog" aria-labelledby="chat-title">
   <div class="support-header"><div class="chat-header-mark"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="icons.svg#chat"></use></svg></div><div><h2 id="chat-title">e-Feedback Assistant</h2><p id="chat-mode"></p></div><button class="icon" id="close-chat" type="button" aria-label="Close support"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#close"></use></svg></button></div>
-  <div class="support-switch" aria-label="Support mode">
+  <div class="support-switch" id="chat-switch" aria-label="Support options">
     <button class="button" id="enable-chat-push" type="button" hidden>Enable reply notifications</button>
     <button class="button with-icon" id="show-faq" type="button" aria-pressed="true"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#chat"></use></svg><span>FAQ assistant</span></button>
     <button class="button with-icon" id="resume-agent" type="button" aria-pressed="false" hidden><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#agent"></use></svg><span>Agent chat</span></button>
@@ -298,22 +284,14 @@
       <p id="agent-suggestion-text"></p>
       <button type="button" class="button with-icon" id="agent-suggestion-button"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#agent"></use></svg><span>Talk to a human agent</span></button>
     </div>
-    <div id="chat-phone-fields" class="chat-phone-fields">
-      <label for="chat-phone">Phone number for SMS acknowledgement</label>
-      <div class="phone-field">
-        <select id="chat-phone-country" name="phone_country" aria-label="Country calling code" autocomplete="tel-country-code">
-                <option value="NG" selected>Nigeria (+234)</option>
-        </select>
-        <input id="chat-phone" name="phone" type="tel" autocomplete="tel-national" maxlength="30" required>
-      </div>
-    </div>
     <p id="chat-receipt-status" class="chat-phone-fields" role="status" hidden></p>
     <p id="chat-notification-status" class="chat-phone-fields muted" role="status" hidden></p>
     <p id="chat-notice" role="status"></p>
-    <section class="chat-assistance" aria-label="Human support">
+    <details class="chat-assistance" id="chat-assistance">
+      <summary id="chat-assistance-title">Talk to a human agent</summary>
     <label class="chat-region" id="chat-region-label">State for agent support <select id="chat-region"><option value="">General support</option></select></label>
     <div class="chat-actions"><button type="button" class="button with-icon" id="request-agent"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#agent"></use></svg><span>Connect to state agent</span></button><button type="button" class="button with-icon" id="request-urgent"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#alert"></use></svg><span>Urgent issue</span></button><a href="https://www.inecnigeria.org/contact">INEC contact centre</a></div>
-    </section>
+    </details>
   </div>
   <form id="voter-chat-form">
     <label for="chat-input" class="sr-only">Your message</label><textarea id="chat-input" rows="1" maxlength="2000" required placeholder="Type your question or message"></textarea>

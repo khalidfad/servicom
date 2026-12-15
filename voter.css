@@ -541,3 +541,21 @@ body:has(.chat-reply-alert:not([hidden])) .chat-nudge { display: none; }
   #voter-chat[open] { inset: 0; width: 100%; height: 100dvh; border: 0; border-radius: 0; }
   #voter-chat .support-header { padding-top: max(12px, env(safe-area-inset-top)); }
 }
+
+#voter-chat .chat-assistance {
+  padding: 0 11px;
+  border: 1px solid #d9e9df;
+  border-radius: 13px;
+  background: #fff;
+}
+#voter-chat .chat-assistance[open] { padding-bottom: 10px; }
+#voter-chat .chat-assistance summary {
+  min-height: 44px;
+  padding-block: 11px;
+  cursor: pointer;
+  color: #174f38;
+  font-size: .875rem;
+  font-weight: 800;
+}
+#voter-chat .chat-intro { padding-top: 16px; }
+#voter-chat .chat-phone-fields[role="status"] { color: #466459; font-size: .76rem; }

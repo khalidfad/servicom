@@ -96,8 +96,7 @@
   let draftReceipt = null;
   let receiptAttempt = null;
   let receiptText = '';
-  const phoneFields = get('chat-phone-fields');
-  const phoneInput = get('chat-phone');
+  const assistance = get('chat-assistance');
   let recent = '';
   let refreshing = false;
   let unread = 0;
@@ -167,11 +166,12 @@
     get('chat-intro').hidden = !starting;
     get('chat-prompts').hidden = !starting;
     get('chat-region-label').hidden = Boolean(thread);
-    get('request-agent').hidden = Boolean(thread) || showSuggestion;
+    get('request-agent').hidden = Boolean(thread);
     get('resume-agent').hidden = !recent;
     get('resume-agent').setAttribute('aria-pressed', String(Boolean(thread)));
     get('show-faq').setAttribute('aria-pressed', String(!thread));
-    phoneFields.hidden = Boolean(reference);
+    get('show-faq').hidden = !thread;
+    get('chat-assistance-title').textContent = thread ? 'More support options' : 'Talk to a human agent';
     const receiptStatus = get('chat-receipt-status');
     receiptStatus.hidden = !receiptText;
     receiptStatus.textContent = receiptText;
@@ -180,6 +180,7 @@
     const browserAlertsBlocked = browserAlertsAvailable && Notification.permission === 'denied';
     pushButton.hidden = !thread || !browserAlertsAvailable || browserAlertsBlocked ||
       devicePushEnabled || (browserAlertsEnabled && !pushAvailable);
+    get('chat-switch').hidden = !thread && !recent;
     notificationStatus.hidden = !thread;
     const notificationMessage = !browserAlertsAvailable
       ? 'Browser alerts are unavailable here. Chat still shows new replies.'
@@ -215,29 +216,20 @@
 
   async function ensureChatReceipt(description = '') {
     if (reference) return;
-    const phone = internationalPhone(phoneInput.value.trim(), get('chat-phone-country').value);
-    if (!phone) {
-      phoneInput.focus();
-      throw new Error('Enter a valid phone number to receive your tracking number.');
-    }
     const config = window.servicomConfig;
-    if (!receiptAttempt || receiptAttempt.phone !== phone) {
-      receiptAttempt = { phone, id: crypto.randomUUID() };
-    }
-    const fields = { phone, region: region.value, description, request_type: 'Enquiry', submission_mode: 'chat' };
+    if (!receiptAttempt) receiptAttempt = crypto.randomUUID();
+    const fields = { region: region.value, description, request_type: 'Enquiry', submission_mode: 'chat' };
     let id;
-    let sms;
     if (config.submissionUrl) {
       const response = await fetch(config.submissionUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...fields, client_id: receiptAttempt.id }),
+        body: JSON.stringify({ ...fields, client_id: receiptAttempt }),
         signal: AbortSignal.timeout(10000),
       });
       const result = await response.json();
       if (!response.ok || !result.id) throw new Error(result.error || 'Could not start your chat. Please try again.');
       id = result.id;
-      sms = result.sms;
     } else {
       id = window.eFeedbackReferences.create('Chat');
       const entries = JSON.parse(localStorage.getItem(config.localStorageKey) || '[]');
@@ -246,7 +238,7 @@
     }
     reference = id;
     receiptAttempt = null;
-    receiptText = 'Tracking No. ' + id + (sms === 'accepted' || sms === 'pending' ? ' · SMS acknowledgement requested.' : ' · SMS acknowledgement unavailable.');
+    receiptText = 'Tracking No. ' + id;
     draftReceipt = { id, text: receiptText };
     window.eFeedbackReferences.remember(id, 'Chat', 'Support conversation');
     render();
@@ -266,6 +258,7 @@
       ? 'Agent request saved. Chat is available in the admin tab of this browser.'
       : thread.region ? 'Your request is in the ' + thread.region + ' coordinator queue.' : 'Your request is in the general support queue.';
     notice.textContent = priority === 'urgent' ? notice.textContent + ' ' + queued : queued;
+    if (priority !== 'urgent') assistance.open = false;
   }
 
   async function submit(text, quickAnswer) {
@@ -350,6 +343,7 @@
   function open(id = '') {
     if (busy) return;
     if (id !== reference) {
+      assistance.open = false;
       agentUpdate.hidden = true;
       receiptText = '';
       reference = id;
@@ -444,7 +438,10 @@
     open(event.currentTarget.dataset.reference);
   };
   get('close-chat').onclick = () => dialog.close();
-  get('agent-suggestion-button').onclick = () => run(() => escalate('normal'));
+  get('agent-suggestion-button').onclick = () => {
+    assistance.open = true;
+    region.focus();
+  };
   get('request-agent').onclick = () => {
     if (!region.value) {
       notice.textContent = 'Select your state to request a state coordinator.';
@@ -457,13 +454,15 @@
     if (busy) return;
     launchFaq();
     region.value = '';
-    notice.textContent = 'Select your state, then choose Connect to state agent.';
+    assistance.open = true;
+    notice.textContent = 'Choose your state to connect.';
     region.focus();
   };
   get('receipt-agent').onclick = () => {
     const button = get('receipt-agent');
     open(button.dataset.reference);
     region.value = button.dataset.region || '';
+    assistance.open = true;
   };
   const complaintChats = new Map();
   get('complaint-agent').onclick = () => {
@@ -483,9 +482,6 @@
       return;
     }
     dismissTip();
-    const complaintPhone = get('complaint-phone');
-    phoneInput.value = complaintPhone.value;
-    get('chat-phone-country').value = complaintPhone.form.elements.phone_country.value;
     reference = '';
     receiptText = '';
     draftReceipt = null;

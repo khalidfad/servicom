@@ -53,27 +53,20 @@ async function submitReport(event) {
       errorMessage.textContent = complaint ? 'Complete the complaint fields.' : 'Enter your feedback.';
       return;
     }
-    const phone = internationalPhone(values.phone, values.phone_country);
-    if (!phone) {
-      errorMessage.textContent = 'Select a country code and enter a valid phone number.';
-      return;
+    if (complaint) {
+      const phone = internationalPhone(values.phone || '', values.phone_country);
+      if (!phone) {
+        errorMessage.textContent = 'Select a country code and enter a valid phone number.';
+        return;
+      }
+      values.phone = phone;
+      delete values.phone_country;
     }
-    values.phone = phone;
-    delete values.phone_country;
     values.title = complaint ? 'Election complaint' : 'Election feedback';
     values.category = values.request_type;
   } else if (!values.title || !values.description || !values.category) {
     errorMessage.textContent = 'Enter a category, subject and details.';
     return;
-  }
-  if (values.request_type === 'Enquiry') {
-    const phone = internationalPhone(values.phone || '', values.phone_country);
-    if (!phone) {
-      errorMessage.textContent = 'Select a country code and enter a valid phone number.';
-      return;
-    }
-    values.phone = phone;
-    delete values.phone_country;
   }
   if (values.rating) values.rating = Number(values.rating);
   if (submissionUrl && !navigator.onLine) {
@@ -91,7 +84,6 @@ async function submitReport(event) {
   submit.disabled = true;
   try {
     let reference;
-    let sms;
     if (submissionUrl) {
       const response = await fetch(submissionUrl, {
         method: 'POST',
@@ -103,7 +95,6 @@ async function submitReport(event) {
         throw new Error(body.error || 'Servicom could not accept the entry. Please try again.');
       }
       reference = body.id;
-      sms = body.sms;
     } else {
       reference = pending.reference;
       const entries = JSON.parse(localStorage.getItem(localStorageKey) || '[]');
@@ -115,10 +106,7 @@ async function submitReport(event) {
     window.dispatchEvent(new Event('servicom-report-saved'));
     const subject = { Complaint: 'Complaint', Enquiry: 'Enquiry', Feedback: 'Feedback' }[values.request_type] || 'Submission';
     document.getElementById('receipt-title').textContent = subject + (submissionUrl ? ' received' : ' saved on this device');
-    const smsNotice = values.submission_mode !== 'portal' && values.request_type !== 'Enquiry' ? '' : sms === 'accepted' || sms === 'pending'
-      ? 'An SMS acknowledgement has been requested. '
-      : 'An SMS acknowledgement is unavailable for this submission. ';
-    document.getElementById('receipt-confirmation').textContent = smsNotice + 'Keep your reference to check progress and read replies.';
+    document.getElementById('receipt-confirmation').textContent = 'Keep your reference to check progress and read replies.';
     window.eFeedbackReferences.remember(reference, values.request_type, values.title);
     document.getElementById('reference').textContent = reference;
     document.getElementById('copy-reference-result').textContent = '';
