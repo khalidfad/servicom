@@ -61,6 +61,35 @@ async function api(options) {
   return body;
 }
 
+const staffChatCounts = new Map();
+let staffChatsLoaded = false;
+
+function checkStaffChatAlerts(entries) {
+  for (const entry of entries) {
+    if (!entry.chat_priority || entry.status === 'Resolved') continue;
+    const count = entry.chat_voter_count || 0;
+    const previous = staffChatCounts.get(entry.id);
+    staffChatCounts.set(entry.id, count);
+    if (!staffChatsLoaded || (previous !== undefined && previous >= count)) continue;
+    const detail = byId('detail');
+    window.eFeedbackChatAlerts.show({
+      key: 'staff-' + entry.id,
+      title: previous === undefined ? 'New live chat request' : 'New message from a voter',
+      detail: (entry.chat_region || entry.region || 'General support') + ' · Open conversation',
+      dialog: document.querySelector('dialog[open]'),
+      onOpen() {
+        if (detail.open && state.selected?.id === entry.id) {
+          byId('agent-message').focus();
+          return;
+        }
+        document.querySelector('dialog[open]')?.close();
+        openEntry(entry);
+      },
+    });
+  }
+  staffChatsLoaded = true;
+}
+
 async function load(announce = false) {
   if (byId('refresh').disabled) return;
   byId('refresh').disabled = true;
@@ -70,6 +99,7 @@ async function load(announce = false) {
     state.mode = entriesUrl ? 'live' : 'local';
     const agentView = state.mode === 'local' && byId('admin-workspace').dataset.staffRole === 'agent';
     state.entries = agentView ? body.entries.filter((entry) => entry.chat_priority && ((entry.chat_region ?? entry.region ?? '') === byId('admin-workspace').dataset.staffRegion)) : body.entries;
+    checkStaffChatAlerts(state.entries);
     state.loaded = true;
     byId('connection').dataset.mode = state.mode;
     byId('connection').textContent = state.mode === 'local' ? 'Local storage' : 'Live feed';
@@ -548,9 +578,8 @@ window.addEventListener('storage', (event) => {
   if (event.key?.startsWith(chat.prefix)) refreshAgentChat();
 });
 setInterval(() => {
-  if (document.hidden) return;
   refreshAgentChat();
-  if (!chat.local && window.servicomConfig.adminChatUrl && !byId('detail').open) load();
+  if (!chat.local && window.servicomConfig.adminChatUrl) load();
 }, 4000);
 new ResizeObserver(drawChart).observe(byId('chart'));
 route();

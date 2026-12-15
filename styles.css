@@ -327,3 +327,31 @@ nav .ui-icon { width: 19px; }
 .password-eye { display: block; width: 22px; height: 22px; }
 .password-eye-slash { visibility: hidden; }
 .password-toggle.is-revealed .password-eye-slash { visibility: visible; }
+
+.chat-toast-region {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 12;
+  display: grid;
+  gap: 8px;
+  width: min(330px, calc(100% - 32px));
+  pointer-events: none;
+}
+.has-voter-dock > .chat-toast-region { bottom: calc(var(--dock-inset, 12px) + var(--dock-height, 66px) + 12px); right: 78px; width: min(330px, calc(100% - 92px)); }
+dialog > .chat-toast-region { position: absolute; bottom: 76px; }
+.chat-toast {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 42px;
+  border: 1px solid #cce6d7;
+  border-radius: 15px;
+  background: #fff;
+  box-shadow: 0 10px 30px #123a2a29;
+  pointer-events: auto;
+}
+.chat-toast :is(button) { border: 0; background: transparent; color: #174f38; }
+.chat-toast-open { min-height: 52px; padding: 9px 11px; font: inherit; text-align: left; }
+.chat-toast-open :is(strong, span) { display: block; overflow-wrap: anywhere; }
+.chat-toast-open span { font-size: .8rem; color: #486557; }
+.chat-toast-dismiss { display: grid; place-items: center; }
+.chat-toast button:hover { background: #edf7f1; }

@@ -119,10 +119,30 @@
     if (status.textContent !== text) status.textContent = text;
   }
 
+  const soundedReplies = new Map();
+
   function observeReplies(conversation) {
     if (conversation.reference !== recent) return;
     const count = conversation.messages.filter(({ role }) => role === 'agent').length;
     const newReplies = Math.max(0, count - (seen[conversation.reference] || 0));
+    if (newReplies && count > (soundedReplies.get(conversation.reference) || 0)) {
+      soundedReplies.set(conversation.reference, count);
+      const id = conversation.reference;
+      if (dialog.open) {
+        window.eFeedbackChatAlerts.show({
+          key: 'voter-' + id,
+          title: 'New message from Servicom',
+          detail: 'Tap to reply',
+          dialog,
+          onOpen: () => {
+            if (dialog.open && reference === id) input.focus();
+            else replyToAgent();
+          },
+        });
+      } else {
+        window.eFeedbackChatAlerts.chime();
+      }
+    }
     void showBrowserReply(conversation, count, newReplies);
     if (dialog.open && !document.hidden && reference === conversation.reference && thread) {
       if (newReplies) {
@@ -259,6 +279,17 @@
       : thread.region ? 'Your request is in the ' + thread.region + ' coordinator queue.' : 'Your request is in the general support queue.';
     notice.textContent = priority === 'urgent' ? notice.textContent + ' ' + queued : queued;
     if (priority !== 'urgent') assistance.open = false;
+    const id = thread.reference;
+    window.eFeedbackChatAlerts.show({
+      key: 'voter-start-' + id,
+      title: 'Live chat requested',
+      detail: thread.region ? 'Waiting for a ' + thread.region + ' coordinator' : 'Waiting for a Servicom agent',
+      dialog,
+      onOpen: () => {
+        if (dialog.open && reference === id) input.focus();
+        else open(id);
+      },
+    });
   }
 
   async function submit(text, quickAnswer) {
