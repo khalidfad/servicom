@@ -452,3 +452,92 @@ body:has(.chat-reply-alert:not([hidden])) .chat-nudge { display: none; }
 .chat-phone-fields { margin: 6px 12px; font-size: .85rem; }
 .chat-phone-fields label { display: block; margin-bottom: 4px; }
 .chat-phone-fields input { padding: 8px; border: 1px solid var(--line); border-radius: 8px; font: inherit; }
+
+/* Voter chat */
+#voter-chat[open] {
+  width: min(510px, calc(100vw - 40px));
+  height: min(740px, calc(100dvh - 40px));
+  border-radius: 26px;
+  box-shadow: 0 18px 65px #092a1e45;
+}
+#voter-chat::backdrop { background: #092a1e55; }
+#voter-chat .support-header {
+  flex-shrink: 0;
+  gap: 12px;
+  padding: 15px 16px;
+  background: #0b5137;
+}
+#voter-chat .chat-header-mark {
+  display: grid;
+  place-items: center;
+  flex: 0 0 42px;
+  height: 42px;
+  border-radius: 14px;
+  background: #d6f2e3;
+  color: #07583a;
+}
+.chat-header-mark .ui-icon { width: 23px; height: 23px; }
+#voter-chat #chat-title { font-size: 1.06rem; line-height: 1.2; }
+#voter-chat #chat-mode { color: #d6eee1; font-size: .75rem; }
+#voter-chat #close-chat { border: 0; border-radius: 50%; }
+#voter-chat .support-switch { padding: 9px 14px; gap: 6px; }
+#voter-chat .support-switch .button { min-height: 40px; border-radius: 100vmax; font-size: .78rem; }
+#voter-chat .support-switch .button[aria-pressed="true"] { background: #dff2e7; border-color: #dff2e7; color: #104b35; }
+#voter-chat .support-scroll { padding: 0 15px 14px; background: #f4f8f5; overscroll-behavior: contain; }
+.chat-intro { padding: 22px 0 16px; text-align: center; }
+.chat-intro-glyph {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  margin: 0 auto 12px;
+  border-radius: 18px;
+  background: #d7eee0;
+  color: #116141;
+}
+.chat-intro-glyph .ui-icon { width: 27px; height: 27px; }
+.chat-intro h3 { margin: 0; color: #14382b; font-size: 1.5rem; line-height: 1.15; letter-spacing: -.045em; }
+.chat-intro p { margin: 6px auto 0; max-width: 29ch; color: #466459; font-size: .875rem; }
+.chat-prompts h3 { margin: 0 0 7px; color: #39574b; font-size: .78rem; }
+#voter-chat .faq-topics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin: 0 0 12px; }
+#voter-chat .faq-topics .button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+  min-height: 60px;
+  padding: 8px 10px;
+  border: 1px solid #dceae1;
+  border-radius: 13px;
+  background: #fff;
+  color: #214a39;
+  font-size: .78rem;
+  text-align: left;
+}
+#voter-chat .faq-topics .button:hover { background: #e8f5ed; }
+#voter-chat .faq-topics .ui-icon { flex-shrink: 0; }
+#voter-chat .chat-messages { gap: 10px; }
+#voter-chat .chat-messages li { max-width: 87%; padding: 10px 13px; border-radius: 16px 16px 16px 4px; }
+#voter-chat .chat-messages li[data-role="voter"] { border-color: #146044; border-radius: 16px 16px 4px 16px; background: #146044; color: #fff; }
+#voter-chat .chat-messages li[data-role="voter"] strong { color: #d7f1e1; }
+#voter-chat .chat-messages li[data-role="agent"] { border-color: #cbe4d5; background: #e9f5ee; }
+#voter-chat .chat-phone-fields { margin: 10px 0; }
+#voter-chat .chat-assistance { margin-block-start: 8px; }
+#voter-chat .chat-region { margin: 0 0 7px; }
+#voter-chat .chat-actions { padding: 0; }
+#voter-chat .chat-actions .button { min-height: 44px; border-radius: 100vmax; }
+#voter-chat #chat-notice { margin-inline: 0; overflow: visible; max-height: none; }
+#voter-chat #voter-chat-form {
+  flex-shrink: 0;
+  grid-template-columns: minmax(0, 1fr) 46px;
+  padding: 10px 13px max(10px, env(safe-area-inset-bottom));
+  border-top: 1px solid #e0ebe4;
+  background: #fff;
+}
+#voter-chat #chat-input { padding: 11px 13px; border: 1px solid #d6e6dc; border-radius: 17px; background: #f5f9f6; font-size: 1rem; }
+#voter-chat #voter-chat-form .button { justify-content: center; min-width: 46px; min-height: 46px; padding: 0; border-radius: 16px; }
+#voter-chat #voter-chat-form .ui-icon { width: 22px; height: 22px; }
+@media (max-width: 540px) {
+  #voter-chat[open] { inset: 0; width: 100%; height: 100dvh; border: 0; border-radius: 0; }
+  #voter-chat .support-header { padding-top: max(12px, env(safe-area-inset-top)); }
+}

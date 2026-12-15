@@ -276,7 +276,7 @@
   <span class="chat-unread" id="chat-unread" aria-hidden="true" hidden></span>
 </button>
 <dialog id="voter-chat" class="chat-dialog" aria-labelledby="chat-title">
-  <div class="support-header"><img class="efeedback-mark" src="efeedback-logo.svg" alt="" width="36" height="36"><div><h2 id="chat-title">e-Feedback Assistant</h2><p id="chat-mode"></p></div><button class="icon" id="close-chat" type="button" aria-label="Close support"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#close"></use></svg></button></div>
+  <div class="support-header"><div class="chat-header-mark"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="icons.svg#chat"></use></svg></div><div><h2 id="chat-title">e-Feedback Assistant</h2><p id="chat-mode"></p></div><button class="icon" id="close-chat" type="button" aria-label="Close support"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#close"></use></svg></button></div>
   <div class="support-switch" aria-label="Support mode">
     <button class="button" id="enable-chat-push" type="button" hidden>Enable reply notifications</button>
     <button class="button with-icon" id="show-faq" type="button" aria-pressed="true"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#chat"></use></svg><span>FAQ assistant</span></button>
@@ -284,31 +284,41 @@
   </div>
   <p class="chat-agent-update" id="chat-agent-update" role="status" hidden></p>
   <div class="support-scroll" id="support-scroll">
+    <section class="chat-intro" id="chat-intro">
+      <div class="chat-intro-glyph"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="icons.svg#chat"></use></svg></div>
+      <h3>How can we help?</h3>
+      <p>Ask about voting or connect with your state coordinator.</p>
+    </section>
     <ol class="chat-messages" id="chat-messages" role="log" aria-label="Conversation"></ol>
-    <div class="faq-topics" id="faq-topics" aria-label="Suggested questions"></div>
+    <section class="chat-prompts" id="chat-prompts" aria-labelledby="chat-prompt-title">
+      <h3 id="chat-prompt-title">Suggested questions</h3>
+      <div class="faq-topics" id="faq-topics"></div>
+    </section>
     <div class="agent-suggestion" id="agent-suggestion" hidden>
       <p id="agent-suggestion-text"></p>
       <button type="button" class="button with-icon" id="agent-suggestion-button"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#agent"></use></svg><span>Talk to a human agent</span></button>
     </div>
+    <div id="chat-phone-fields" class="chat-phone-fields">
+      <label for="chat-phone">Phone number for SMS acknowledgement</label>
+      <div class="phone-field">
+        <select id="chat-phone-country" name="phone_country" aria-label="Country calling code" autocomplete="tel-country-code">
+                <option value="NG" selected>Nigeria (+234)</option>
+        </select>
+        <input id="chat-phone" name="phone" type="tel" autocomplete="tel-national" maxlength="30" required>
+      </div>
+    </div>
+    <p id="chat-receipt-status" class="chat-phone-fields" role="status" hidden></p>
+    <p id="chat-notification-status" class="chat-phone-fields muted" role="status" hidden></p>
+    <p id="chat-notice" role="status"></p>
+    <section class="chat-assistance" aria-label="Human support">
+    <label class="chat-region" id="chat-region-label">State for agent support <select id="chat-region"><option value="">General support</option></select></label>
+    <div class="chat-actions"><button type="button" class="button with-icon" id="request-agent"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#agent"></use></svg><span>Connect to state agent</span></button><button type="button" class="button with-icon" id="request-urgent"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#alert"></use></svg><span>Urgent issue</span></button><a href="https://www.inecnigeria.org/contact">INEC contact centre</a></div>
+    </section>
   </div>
-  <div id="chat-phone-fields" class="chat-phone-fields">
-    <label for="chat-phone">Phone number for SMS acknowledgement</label>
-          <div class="phone-field">
-            <select id="chat-phone-country" name="phone_country" aria-label="Country calling code" autocomplete="tel-country-code">
-              <option value="NG" selected>Nigeria (+234)</option>
-            </select>
-            <input id="chat-phone" name="phone" type="tel" autocomplete="tel-national" maxlength="30" required>
-          </div>
-  </div>
-  <p id="chat-receipt-status" class="chat-phone-fields" role="status" hidden></p>
-  <p id="chat-notification-status" class="chat-phone-fields muted" role="status" hidden></p>
-  <p id="chat-notice" role="status"></p>
   <form id="voter-chat-form">
     <label for="chat-input" class="sr-only">Your message</label><textarea id="chat-input" rows="1" maxlength="2000" required placeholder="Type your question or message"></textarea>
-    <button type="submit" class="button with-icon primary"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#send"></use></svg><span>Send message</span></button>
+    <button type="submit" class="button with-icon primary" aria-label="Send message"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#send"></use></svg></button>
   </form>
-  <label class="chat-region">State for agent support <select id="chat-region"><option value="">General support</option></select></label>
-  <div class="chat-actions"><button type="button" class="button with-icon" id="request-agent"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#agent"></use></svg><span>Connect to state agent</span></button><button type="button" class="button with-icon" id="request-urgent"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons.svg#alert"></use></svg><span>Urgent issue</span></button><a href="https://www.inecnigeria.org/contact">INEC contact centre</a></div>
 </dialog>
 <noscript><p class="notice">Enable JavaScript to complete an election feedback report.</p></noscript>
 </body>

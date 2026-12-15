@@ -139,11 +139,9 @@
     }
   }
 
-  const welcome = chat.message('assistant', 'Hi, I’m the e-Feedback assistant. What can I help you with?');
-
   const controls = [...dialog.querySelectorAll('button')].filter((button) => button.id !== 'close-chat');
   function render() {
-    const transcript = thread ? [...thread.messages] : [welcome, ...messages];
+    const transcript = thread ? [...thread.messages] : [...messages];
     if (awaitingAnswer) transcript.push(chat.message('assistant', 'Looking for an answer…'));
     const showSuggestion = !thread && !awaitingAnswer && Boolean(guidance);
     get('agent-suggestion').hidden = !showSuggestion;
@@ -165,7 +163,10 @@
       : modelEndpoint
         ? 'AI voter support. Please leave personal details out of your message.'
         : 'Automatic answers from INEC FAQs. Ask for a human at any time.';
-    get('faq-topics').hidden = Boolean(thread) || messages.length > 0;
+    const starting = !thread && !messages.length && !awaitingAnswer;
+    get('chat-intro').hidden = !starting;
+    get('chat-prompts').hidden = !starting;
+    get('chat-region-label').hidden = Boolean(thread);
     get('request-agent').hidden = Boolean(thread) || showSuggestion;
     get('resume-agent').hidden = !recent;
     get('resume-agent').setAttribute('aria-pressed', String(Boolean(thread)));
@@ -359,6 +360,7 @@
     notice.textContent = '';
     if (!dialog.open) {
       dialog.showModal();
+      get('support-scroll').scrollTop = 0;
       get('nav-support').setAttribute('aria-expanded', 'true');
       dismissTip();
     }
@@ -379,7 +381,9 @@
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'button';
-    button.textContent = entry.title;
+    const label = document.createElement('span');
+    label.textContent = entry.title;
+    button.append(label, window.eFeedbackIcon('next'));
     button.onclick = () => run(() => submit(entry.title, entry));
     get('faq-topics').append(button);
     controls.push(button);
