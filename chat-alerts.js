@@ -40,7 +40,7 @@ window.eFeedbackChatAlerts = (() => {
   document.addEventListener('pointerdown', unlock, { capture: true, passive: true });
   document.addEventListener('keydown', unlock, { capture: true });
 
-  function show({ key, title, detail, onOpen, dialog, sound = true }) {
+  function show({ key, title, detail, onOpen, dialog, sound = true, persistent = false }) {
     const existing = toasts.get(key);
     if (existing) existing();
     const parent = dialog?.open ? dialog : document.body;
@@ -85,10 +85,10 @@ window.eFeedbackChatAlerts = (() => {
     region.prepend(box);
     announcement.textContent = title;
     if (dialog?.open) dialog.addEventListener('close', moveToPage);
-    timer = window.setTimeout(remove, 15000);
+    if (!persistent) timer = window.setTimeout(remove, 15000);
     toasts.set(key, remove);
     if (sound) chime();
   }
 
-  return { show, chime };
+  return { show, chime, dismiss: (key) => toasts.get(key)?.() };
 })();

@@ -63,18 +63,30 @@ async function api(options) {
 
 const staffChatCounts = new Map();
 let staffChatsLoaded = false;
+let waitingToastId;
 
 function checkStaffChatAlerts(entries) {
+  if (waitingToastId && !entries.some((entry) =>
+    entry.id === waitingToastId && entry.status !== 'Resolved' && entry.chat_agent_count === 0
+  )) {
+    window.eFeedbackChatAlerts.dismiss('staff-' + waitingToastId);
+    waitingToastId = undefined;
+  }
+  const waiting = staffChatsLoaded ? null : entries.filter((entry) =>
+    entry.chat_priority && entry.status !== 'Resolved' && entry.chat_agent_count === 0
+  ).sort((a, b) => queueRank(b) - queueRank(a) || Date.parse(b.chat_requested_at || b.submitted_at) - Date.parse(a.chat_requested_at || a.submitted_at))[0];
+  if (waiting) waitingToastId = waiting.id;
   for (const entry of entries) {
     if (!entry.chat_priority || entry.status === 'Resolved') continue;
     const count = entry.chat_voter_count || 0;
     const previous = staffChatCounts.get(entry.id);
     staffChatCounts.set(entry.id, count);
-    if (!staffChatsLoaded || (previous !== undefined && previous >= count)) continue;
+    if (!staffChatsLoaded ? entry !== waiting : previous !== undefined && previous >= count) continue;
     const detail = byId('detail');
     window.eFeedbackChatAlerts.show({
       key: 'staff-' + entry.id,
-      title: previous === undefined ? 'New live chat request' : 'New message from a voter',
+      title: !staffChatsLoaded ? 'A voter is waiting for live chat' : previous === undefined ? 'New live chat request' : 'New message from a voter',
+      persistent: !staffChatsLoaded,
       detail: (entry.chat_region || entry.region || 'General support') + ' · Open conversation',
       dialog: document.querySelector('dialog[open]'),
       onOpen() {

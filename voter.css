@@ -397,22 +397,7 @@
   line-height: 1;
   text-align: center;
 }
-.chat-reply-alert {
-  position: fixed;
-  z-index: 4;
-  right: 16px;
-  bottom: calc(var(--dock-inset, 12px) + var(--dock-height, 66px) + 79px);
-  width: min(270px, calc(100vw - 32px));
-  padding: 13px;
-  border: 1px solid #cfe2d7;
-  border-radius: 15px;
-  background: #fff;
-  color: #183e2f;
-  box-shadow: 0 8px 25px #102c2626;
-}
-.chat-reply-alert p { margin: 0 0 6px; font-weight: 700; }
-.chat-reply-alert .button { min-height: 44px; }
-body:has(.chat-reply-alert:not([hidden])) .chat-nudge { display: none; }
+
 
 #complaint-form { max-width: 480px; }
 #complaint-form-error { color: #a82121; }

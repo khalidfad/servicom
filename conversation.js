@@ -95,7 +95,7 @@ window.eFeedbackChat = (() => {
     if (!local) return null;
     try {
       const thread = readLocal(reference);
-      return thread ? { chat_priority: thread.priority, chat_requested_at: thread.requested_at, chat_region: thread.region, chat_voter_count: thread.messages.filter(({ role }) => role === 'voter').length } : null;
+      return thread ? { chat_priority: thread.priority, chat_requested_at: thread.requested_at, chat_region: thread.region, chat_voter_count: thread.messages.filter(({ role }) => role === 'voter').length, chat_agent_count: thread.messages.filter(({ role }) => role === 'agent').length } : null;
     } catch { return null; }
   }
 

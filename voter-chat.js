@@ -113,35 +113,34 @@
     badge.hidden = !count;
     badge.textContent = count > 99 ? '99+' : String(count);
     get('open-chat').setAttribute('aria-label', count ? 'Open chat, ' + count + ' unread agent replies' : 'Ask for help');
-    get('chat-reply-alert').hidden = !count;
-    const status = get('chat-reply-status');
-    const text = count ? (count === 1 ? 'New message from your Servicom agent.' : count + ' new messages from your Servicom agent.') : '';
-    if (status.textContent !== text) status.textContent = text;
+
   }
 
-  const soundedReplies = new Map();
+  const toastedReplies = new Map();
 
   function observeReplies(conversation) {
     if (conversation.reference !== recent) return;
     const count = conversation.messages.filter(({ role }) => role === 'agent').length;
     const newReplies = Math.max(0, count - (seen[conversation.reference] || 0));
-    if (newReplies && count > (soundedReplies.get(conversation.reference) || 0)) {
-      soundedReplies.set(conversation.reference, count);
+    if (newReplies && count > (toastedReplies.get(conversation.reference) || 0)) {
+      toastedReplies.set(conversation.reference, count);
       const id = conversation.reference;
-      if (dialog.open) {
-        window.eFeedbackChatAlerts.show({
-          key: 'voter-' + id,
-          title: 'New message from Servicom',
-          detail: 'Tap to reply',
-          dialog,
-          onOpen: () => {
-            if (dialog.open && reference === id) input.focus();
-            else replyToAgent();
-          },
-        });
-      } else {
-        window.eFeedbackChatAlerts.chime();
-      }
+      window.eFeedbackChatAlerts.show({
+        key: 'voter-' + id,
+        title: newReplies === 1 ? 'New message from Servicom' : newReplies + ' new messages from Servicom',
+        detail: 'Tap to reply',
+        dialog: document.querySelector('dialog[open]'),
+        onOpen: () => {
+          if (dialog.open && reference === id) {
+            input.focus();
+            return;
+          }
+          if (busy) return;
+          document.querySelector('dialog[open]')?.close();
+          open(id);
+          if (dialog.open) input.focus();
+        },
+      });
     }
     void showBrowserReply(conversation, count, newReplies);
     if (dialog.open && !document.hidden && reference === conversation.reference && thread) {
@@ -454,7 +453,6 @@
     open(recent);
     if (dialog.open) input.focus();
   }
-  get('view-agent-reply').onclick = replyToAgent;
   get('open-chat').onclick = () => {
     if (unread && recent) replyToAgent();
     else if (thread && reference) open(reference);
